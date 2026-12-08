@@ -9,6 +9,8 @@ import {
     LoadTableByIdResponse,
     LoadTableByZoneRequest,
     LoadTableByZoneResponse,
+    GenerateTableQrRequest,
+    GenerateTableQrResponse,
 } from '../models/table.model';
 
 export interface ITableRepository {
@@ -20,4 +22,6 @@ export interface ITableRepository {
     findById(params: LoadTableByIdRequest): Promise<LoadTableByIdResponse | null>;
     findByZone(params: LoadTableByZoneRequest): Promise<LoadTableByZoneResponse>;
     findByNumber(number: string): Promise<LoadTableByIdResponse | null>;
+    generateQrToken(params: GenerateTableQrRequest): Promise<GenerateTableQrResponse>;
+    findByQrToken(qrToken: string): Promise<LoadTableByIdResponse | null>;
 }

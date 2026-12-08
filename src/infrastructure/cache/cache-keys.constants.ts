@@ -58,6 +58,7 @@ export const CacheKeys = {
   TABLE_LIST_QUERY: (query: any) => `table:list:${queryToCacheKey(query)}`,
   TABLE_BY_ID: (id: string) => `table:id:${id}`,
   TABLE_BY_ZONE: (zoneId: string) => `table:zone:${zoneId}`,
+  TABLE_BY_QR_TOKEN: (token: string) => `table:qr:${token}`,
   TABLE_PATTERN: 'table:*',
   TABLE_LIST_PATTERN: 'table:list:*',
 

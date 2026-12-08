@@ -1,3 +1,4 @@
+import { randomBytes } from 'crypto';
 import { QueryRunner } from 'typeorm';
 import { TableEntity } from '@infrastructure/entities/table.entity';
 import { TableModel, CreateTableRequest, CreateTableResponse } from '@domain/models/table.model';
@@ -25,6 +26,8 @@ export class CreateTableAction extends TableModel {
         this.capacity = params.capacity ?? 2;
         this.status   = params.status   ?? TableStatus.available;
         this.isActive = params.isActive  ?? ActiveStatus.active;
+        this.qrToken  = randomBytes(16).toString('hex');
+        this.qrTokenUpdatedAt = new Date();
         this.createdAt = new Date();
         this.updatedAt = new Date();
     }
@@ -37,6 +40,8 @@ export class CreateTableAction extends TableModel {
                 capacity: this.capacity,
                 status:   this.status,
                 isActive: this.isActive,
+                qrToken:  this.qrToken,
+                qrTokenUpdatedAt: this.qrTokenUpdatedAt,
             });
             const saved = await this.session.manager.save(TableEntity, entity);
             if (saved) {
@@ -60,6 +65,8 @@ export class CreateTableAction extends TableModel {
             capacity:  this.capacity,
             status:    this.status,
             isActive:  this.isActive,
+            qrToken:   this.qrToken,
+            qrTokenUpdatedAt: this.qrTokenUpdatedAt,
             createdAt: this.createdAt,
             updatedAt: this.updatedAt,
         };

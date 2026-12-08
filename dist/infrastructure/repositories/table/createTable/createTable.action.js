@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CreateTableAction = void 0;
+const crypto_1 = require("crypto");
 const table_entity_1 = require("../../../entities/table.entity.js");
 const table_model_1 = require("../../../../domain/models/table.model.js");
 const enum_1 = require("../../../../domain/enums/enum.js");
@@ -26,6 +27,8 @@ class CreateTableAction extends table_model_1.TableModel {
         this.capacity = params.capacity ?? 2;
         this.status = params.status ?? enum_1.TableStatus.available;
         this.isActive = params.isActive ?? enum_1.ActiveStatus.active;
+        this.qrToken = (0, crypto_1.randomBytes)(16).toString('hex');
+        this.qrTokenUpdatedAt = new Date();
         this.createdAt = new Date();
         this.updatedAt = new Date();
     }
@@ -37,6 +40,8 @@ class CreateTableAction extends table_model_1.TableModel {
                 capacity: this.capacity,
                 status: this.status,
                 isActive: this.isActive,
+                qrToken: this.qrToken,
+                qrTokenUpdatedAt: this.qrTokenUpdatedAt,
             });
             const saved = await this.session.manager.save(table_entity_1.TableEntity, entity);
             if (saved) {
@@ -61,6 +66,8 @@ class CreateTableAction extends table_model_1.TableModel {
             capacity: this.capacity,
             status: this.status,
             isActive: this.isActive,
+            qrToken: this.qrToken,
+            qrTokenUpdatedAt: this.qrTokenUpdatedAt,
             createdAt: this.createdAt,
             updatedAt: this.updatedAt,
         };

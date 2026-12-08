@@ -45,9 +45,17 @@ __decorate([
     __metadata("design:type", Number)
 ], OrderItem.prototype, "totalPrice", void 0);
 __decorate([
+    (0, graphql_1.Field)(() => String, { nullable: true }),
+    __metadata("design:type", String)
+], OrderItem.prototype, "status", void 0);
+__decorate([
     (0, graphql_1.Field)({ nullable: true }),
     __metadata("design:type", String)
 ], OrderItem.prototype, "note", void 0);
+__decorate([
+    (0, graphql_1.Field)({ nullable: true }),
+    __metadata("design:type", Date)
+], OrderItem.prototype, "createdAt", void 0);
 exports.OrderItem = OrderItem = __decorate([
     (0, graphql_1.ObjectType)()
 ], OrderItem);
@@ -67,9 +75,13 @@ __decorate([
     __metadata("design:type", String)
 ], Order.prototype, "tableId", void 0);
 __decorate([
-    (0, graphql_1.Field)(),
+    (0, graphql_1.Field)({ nullable: true }),
     __metadata("design:type", String)
 ], Order.prototype, "staffId", void 0);
+__decorate([
+    (0, graphql_1.Field)({ nullable: true }),
+    __metadata("design:type", String)
+], Order.prototype, "source", void 0);
 __decorate([
     (0, graphql_1.Field)(() => String),
     __metadata("design:type", String)

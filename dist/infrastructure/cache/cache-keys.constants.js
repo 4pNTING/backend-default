@@ -43,6 +43,7 @@ exports.CacheKeys = {
     TABLE_LIST_QUERY: (query) => `table:list:${queryToCacheKey(query)}`,
     TABLE_BY_ID: (id) => `table:id:${id}`,
     TABLE_BY_ZONE: (zoneId) => `table:zone:${zoneId}`,
+    TABLE_BY_QR_TOKEN: (token) => `table:qr:${token}`,
     TABLE_PATTERN: 'table:*',
     TABLE_LIST_PATTERN: 'table:list:*',
     MENU_ITEM_LIST: 'menu_item:list',

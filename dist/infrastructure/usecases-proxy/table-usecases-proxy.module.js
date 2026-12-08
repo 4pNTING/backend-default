@@ -18,6 +18,7 @@ const restoreTable_usecase_1 = require("../../usecases/table/restoreTable.usecas
 const loadTable_usecase_1 = require("../../usecases/table/loadTable.usecase");
 const loadByIDTable_usecase_1 = require("../../usecases/table/loadByIDTable.usecase");
 const loadTableByZone_usecase_1 = require("../../usecases/table/loadTableByZone.usecase");
+const generateTableQr_usecase_1 = require("../../usecases/table/generateTableQr.usecase");
 let TableUsecasesProxyModule = TableUsecasesProxyModule_1 = class TableUsecasesProxyModule {
     static register() {
         return {
@@ -58,6 +59,11 @@ let TableUsecasesProxyModule = TableUsecasesProxyModule_1 = class TableUsecasesP
                     provide: TableUsecasesProxyModule_1.LOAD_TABLE_BY_ZONE_PROXY,
                     useFactory: (repo) => new loadTableByZone_usecase_1.LoadTableByZoneUseCase(repo),
                 },
+                {
+                    inject: [table_repository_1.DatabaseTableRepository],
+                    provide: TableUsecasesProxyModule_1.GENERATE_TABLE_QR_PROXY,
+                    useFactory: (repo) => new generateTableQr_usecase_1.GenerateTableQrUseCase(repo),
+                },
             ],
             exports: [
                 TableUsecasesProxyModule_1.CREATE_TABLE_PROXY,
@@ -67,6 +73,7 @@ let TableUsecasesProxyModule = TableUsecasesProxyModule_1 = class TableUsecasesP
                 TableUsecasesProxyModule_1.LOAD_TABLE_PROXY,
                 TableUsecasesProxyModule_1.LOAD_BY_ID_TABLE_PROXY,
                 TableUsecasesProxyModule_1.LOAD_TABLE_BY_ZONE_PROXY,
+                TableUsecasesProxyModule_1.GENERATE_TABLE_QR_PROXY,
             ],
         };
     }
@@ -79,6 +86,7 @@ TableUsecasesProxyModule.RESTORE_TABLE_PROXY = 'RestoreTableProxy';
 TableUsecasesProxyModule.LOAD_TABLE_PROXY = 'LoadTableProxy';
 TableUsecasesProxyModule.LOAD_BY_ID_TABLE_PROXY = 'LoadByIDTableProxy';
 TableUsecasesProxyModule.LOAD_TABLE_BY_ZONE_PROXY = 'LoadTableByZoneProxy';
+TableUsecasesProxyModule.GENERATE_TABLE_QR_PROXY = 'GenerateTableQrProxy';
 exports.TableUsecasesProxyModule = TableUsecasesProxyModule = TableUsecasesProxyModule_1 = __decorate([
     (0, common_1.Module)({
         imports: [repositories_module_1.RepositoriesModule],

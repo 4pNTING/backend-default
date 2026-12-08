@@ -13,6 +13,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.DatabasePaymentRepository = void 0;
+const crypto_1 = require("crypto");
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
@@ -65,9 +66,16 @@ let DatabasePaymentRepository = class DatabasePaymentRepository {
                 status: enum_1.OrderStatus.paid,
             });
             await this.inventoryRepository.deductStockForOrder(params.orderId, session);
+            let oldTable = null;
             if (order.tableId) {
+                oldTable = await session.manager.findOne(table_entity_1.TableEntity, {
+                    where: { _id: order.tableId },
+                });
+                const newQrToken = (0, crypto_1.randomBytes)(16).toString('hex');
                 await session.manager.update(table_entity_1.TableEntity, { _id: order.tableId }, {
                     status: enum_1.TableStatus.available,
+                    qrToken: newQrToken,
+                    qrTokenUpdatedAt: new Date(),
                 });
             }
             await session.commitTransaction();
@@ -75,8 +83,16 @@ let DatabasePaymentRepository = class DatabasePaymentRepository {
             await this.redisService.del(cache_keys_constants_1.CacheKeys.ORDER_LIST);
             await this.redisService.del(cache_keys_constants_1.CacheKeys.PAYMENT_BY_ORDER(params.orderId));
             if (order.tableId) {
+                await this.redisService.del(cache_keys_constants_1.CacheKeys.ORDER_BY_TABLE(order.tableId));
                 await this.redisService.del(cache_keys_constants_1.CacheKeys.TABLE_BY_ID(order.tableId));
+                await this.redisService.del(cache_keys_constants_1.CacheKeys.TABLE_LIST);
                 await this.redisService.delByPattern(cache_keys_constants_1.CacheKeys.TABLE_LIST_PATTERN);
+                if (oldTable?.zoneId) {
+                    await this.redisService.del(cache_keys_constants_1.CacheKeys.TABLE_BY_ZONE(oldTable.zoneId));
+                }
+                if (oldTable?.qrToken) {
+                    await this.redisService.del(cache_keys_constants_1.CacheKeys.TABLE_BY_QR_TOKEN(oldTable.qrToken));
+                }
             }
             return savedPayment;
         }

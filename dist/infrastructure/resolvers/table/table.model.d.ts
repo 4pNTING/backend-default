@@ -9,6 +9,8 @@ export declare class Table {
     capacity: number;
     status: TableStatus;
     isActive?: ActiveStatus;
+    qrToken?: string;
+    qrTokenUpdatedAt?: Date;
     createdAt?: Date;
     updatedAt?: Date;
 }
@@ -30,6 +32,10 @@ export declare class DeleteTableResponse {
 }
 export declare class RestoreTableResponse {
     table: Table;
+}
+export declare class GenerateTableQrResponse {
+    table: Table;
+    qrToken?: string;
 }
 export declare class CreateTableDto {
     number: string;
@@ -66,4 +72,7 @@ export declare class RestoreTableDto {
 }
 export declare class LoadTableByZoneDto {
     zoneId: string;
+}
+export declare class GenerateTableQrDto {
+    tableId: string;
 }

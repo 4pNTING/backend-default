@@ -7,6 +7,7 @@ import {
     LoadTableByIdDto, DeleteTableDto, RestoreTableDto,
     CreateTableResponse, UpdateTableResponse,
     DeleteTableResponse, RestoreTableResponse,
+    GenerateTableQrDto, GenerateTableQrResponse,
 } from './table.model';
 import { TableUsecasesProxyModule } from '../../usecases-proxy/table-usecases-proxy.module';
 import { CreateTableUseCase }     from '../../../usecases/table/createTable.usecase';
@@ -15,6 +16,7 @@ import { DeleteTableUseCase }     from '../../../usecases/table/deleteTable.usec
 import { RestoreTableUseCase }    from '../../../usecases/table/restoreTable.usecase';
 import { LoadTableUseCase }       from '../../../usecases/table/loadTable.usecase';
 import { LoadByIDTableUseCase }   from '../../../usecases/table/loadByIDTable.usecase';
+import { GenerateTableQrUseCase } from '../../../usecases/table/generateTableQr.usecase';
 
 @Resolver(() => Table)
 @UseGuards(JwtAuthGuard)
@@ -37,6 +39,9 @@ export class TableResolver {
 
         @Inject(TableUsecasesProxyModule.LOAD_BY_ID_TABLE_PROXY)
         private readonly loadTableByIdUseCase: LoadByIDTableUseCase,
+
+        @Inject(TableUsecasesProxyModule.GENERATE_TABLE_QR_PROXY)
+        private readonly generateTableQrUseCase: GenerateTableQrUseCase,
     ) { }
 
     // ─── QUERIES ──────────────────────────────────────────
@@ -91,5 +96,11 @@ export class TableResolver {
         await this.restoreTableUseCase.execute(input._id);
         const result = await this.loadTableByIdUseCase.execute({ _id: input._id });
         return { table: result };
+    }
+
+    @Mutation(() => GenerateTableQrResponse)
+    async generateTableQr(@Args('input') input: GenerateTableQrDto) {
+        const result = await this.generateTableQrUseCase.execute({ tableId: input.tableId });
+        return { table: result, qrToken: result.qrToken };
     }
 }

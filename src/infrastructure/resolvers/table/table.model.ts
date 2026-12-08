@@ -32,6 +32,12 @@ export class Table {
     isActive?: ActiveStatus;
 
     @Field({ nullable: true })
+    qrToken?: string;
+
+    @Field({ nullable: true })
+    qrTokenUpdatedAt?: Date;
+
+    @Field({ nullable: true })
     createdAt?: Date;
 
     @Field({ nullable: true })
@@ -75,6 +81,15 @@ export class DeleteTableResponse {
 export class RestoreTableResponse {
     @Field(() => Table, { nullable: true })
     table: Table;
+}
+
+@ObjectType()
+export class GenerateTableQrResponse {
+    @Field(() => Table, { nullable: true })
+    table: Table;
+
+    @Field({ nullable: true })
+    qrToken?: string;
 }
 
 // ─── Input Types ──────────────────────────────────────────
@@ -202,4 +217,12 @@ export class LoadTableByZoneDto {
     @IsString()
     @IsNotEmpty()
     zoneId: string;
+}
+
+@InputType()
+export class GenerateTableQrDto {
+    @Field()
+    @IsString()
+    @IsNotEmpty()
+    tableId: string;
 }

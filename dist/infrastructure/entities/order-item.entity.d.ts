@@ -1,4 +1,5 @@
 import { OrderItemModel } from '../../domain/models/order.model';
+import { OrderStatus } from '../../domain/enums/enum';
 import { OrderEntity } from './order.entity';
 export declare class OrderItemEntity implements OrderItemModel {
     _id: string;
@@ -10,6 +11,7 @@ export declare class OrderItemEntity implements OrderItemModel {
     unitPrice: number;
     totalPrice: number;
     note: string;
+    status: OrderStatus;
     createdAt: Date;
     updatedAt: Date;
 }

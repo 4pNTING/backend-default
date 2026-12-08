@@ -24,14 +24,16 @@ const deleteTable_usecase_1 = require("../../../usecases/table/deleteTable.useca
 const restoreTable_usecase_1 = require("../../../usecases/table/restoreTable.usecase");
 const loadTable_usecase_1 = require("../../../usecases/table/loadTable.usecase");
 const loadByIDTable_usecase_1 = require("../../../usecases/table/loadByIDTable.usecase");
+const generateTableQr_usecase_1 = require("../../../usecases/table/generateTableQr.usecase");
 let TableResolver = class TableResolver {
-    constructor(createTableUseCase, updateTableUseCase, deleteTableUseCase, restoreTableUseCase, loadTableUseCase, loadTableByIdUseCase) {
+    constructor(createTableUseCase, updateTableUseCase, deleteTableUseCase, restoreTableUseCase, loadTableUseCase, loadTableByIdUseCase, generateTableQrUseCase) {
         this.createTableUseCase = createTableUseCase;
         this.updateTableUseCase = updateTableUseCase;
         this.deleteTableUseCase = deleteTableUseCase;
         this.restoreTableUseCase = restoreTableUseCase;
         this.loadTableUseCase = loadTableUseCase;
         this.loadTableByIdUseCase = loadTableByIdUseCase;
+        this.generateTableQrUseCase = generateTableQrUseCase;
     }
     async loadTable(input) {
         const query = {};
@@ -77,6 +79,10 @@ let TableResolver = class TableResolver {
         const result = await this.loadTableByIdUseCase.execute({ _id: input._id });
         return { table: result };
     }
+    async generateTableQr(input) {
+        const result = await this.generateTableQrUseCase.execute({ tableId: input.tableId });
+        return { table: result, qrToken: result.qrToken };
+    }
 };
 exports.TableResolver = TableResolver;
 __decorate([
@@ -121,6 +127,13 @@ __decorate([
     __metadata("design:paramtypes", [table_model_1.RestoreTableDto]),
     __metadata("design:returntype", Promise)
 ], TableResolver.prototype, "restoreTable", null);
+__decorate([
+    (0, graphql_1.Mutation)(() => table_model_1.GenerateTableQrResponse),
+    __param(0, (0, graphql_1.Args)('input')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [table_model_1.GenerateTableQrDto]),
+    __metadata("design:returntype", Promise)
+], TableResolver.prototype, "generateTableQr", null);
 exports.TableResolver = TableResolver = __decorate([
     (0, graphql_1.Resolver)(() => table_model_1.Table),
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
@@ -130,11 +143,13 @@ exports.TableResolver = TableResolver = __decorate([
     __param(3, (0, common_1.Inject)(table_usecases_proxy_module_1.TableUsecasesProxyModule.RESTORE_TABLE_PROXY)),
     __param(4, (0, common_1.Inject)(table_usecases_proxy_module_1.TableUsecasesProxyModule.LOAD_TABLE_PROXY)),
     __param(5, (0, common_1.Inject)(table_usecases_proxy_module_1.TableUsecasesProxyModule.LOAD_BY_ID_TABLE_PROXY)),
+    __param(6, (0, common_1.Inject)(table_usecases_proxy_module_1.TableUsecasesProxyModule.GENERATE_TABLE_QR_PROXY)),
     __metadata("design:paramtypes", [createTable_usecase_1.CreateTableUseCase,
         updateTable_usecase_1.UpdateTableUseCase,
         deleteTable_usecase_1.DeleteTableUseCase,
         restoreTable_usecase_1.RestoreTableUseCase,
         loadTable_usecase_1.LoadTableUseCase,
-        loadByIDTable_usecase_1.LoadByIDTableUseCase])
+        loadByIDTable_usecase_1.LoadByIDTableUseCase,
+        generateTableQr_usecase_1.GenerateTableQrUseCase])
 ], TableResolver);
 //# sourceMappingURL=table.resolver.js.map

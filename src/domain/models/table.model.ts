@@ -10,6 +10,8 @@ export class TableModel {
     capacity: number;     // จำนวนที่นั่ง
     status: TableStatus;
     isActive: ActiveStatus;
+    qrToken?: string;     // Token สำหรับสแกน QR สั่งอาหาร
+    qrTokenUpdatedAt?: Date;
     createdAt?: Date;
     updatedAt?: Date;
 }
@@ -75,3 +77,10 @@ export class LoadTableByZoneRequest {
 export class LoadTableByZoneResponse {
     items: TableModel[];
 }
+
+// ─── Generate QR Token ───────────────────────────────────
+export class GenerateTableQrRequest {
+    tableId: string;
+}
+
+export class GenerateTableQrResponse extends TableModel { }

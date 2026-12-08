@@ -39,6 +39,9 @@ import { RecipeItemEntity } from '../entities/recipe-item.entity';
 import { StockTransactionEntity } from '../entities/stock-transaction.entity';
 import { DatabaseInventoryRepository } from './inventory/inventory.repository';
 
+// Public QR Ordering Repository
+import { DatabasePublicQrRepository } from './public-qr/public-qr.repository';
+
 @Module({
   imports: [
     TypeOrmModule.forFeature([
@@ -83,6 +86,8 @@ import { DatabaseInventoryRepository } from './inventory/inventory.repository';
     DatabaseAttachmentRepository,
     // Inventory
     DatabaseInventoryRepository,
+    // Public QR Ordering
+    DatabasePublicQrRepository,
   ],
   exports: [
     // Existing
@@ -102,6 +107,8 @@ import { DatabaseInventoryRepository } from './inventory/inventory.repository';
     DatabaseAttachmentRepository,
     // Inventory
     DatabaseInventoryRepository,
+    // Public QR Ordering
+    DatabasePublicQrRepository,
   ],
 })
 export class RepositoriesModule { }

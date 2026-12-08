@@ -36,7 +36,7 @@ __decorate([
     __metadata("design:type", table_entity_1.TableEntity)
 ], OrderEntity.prototype, "table", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ type: 'uuid' }),
+    (0, typeorm_1.Column)({ type: 'uuid', nullable: true }),
     __metadata("design:type", String)
 ], OrderEntity.prototype, "staffId", void 0);
 __decorate([
@@ -44,6 +44,10 @@ __decorate([
     (0, typeorm_1.JoinColumn)({ name: 'staffId' }),
     __metadata("design:type", user_entity_1.UserEntity)
 ], OrderEntity.prototype, "staff", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 20, default: 'POS' }),
+    __metadata("design:type", String)
+], OrderEntity.prototype, "source", void 0);
 __decorate([
     (0, typeorm_1.Column)({
         type: 'enum',

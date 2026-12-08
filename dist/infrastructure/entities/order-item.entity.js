@@ -11,6 +11,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.OrderItemEntity = void 0;
 const typeorm_1 = require("typeorm");
+const enum_1 = require("../../domain/enums/enum");
 const order_entity_1 = require("./order.entity");
 let OrderItemEntity = class OrderItemEntity {
 };
@@ -52,6 +53,14 @@ __decorate([
     (0, typeorm_1.Column)({ nullable: true }),
     __metadata("design:type", String)
 ], OrderItemEntity.prototype, "note", void 0);
+__decorate([
+    (0, typeorm_1.Column)({
+        type: 'enum',
+        enum: enum_1.OrderStatus,
+        default: enum_1.OrderStatus.pending,
+    }),
+    __metadata("design:type", String)
+], OrderItemEntity.prototype, "status", void 0);
 __decorate([
     (0, typeorm_1.CreateDateColumn)(),
     __metadata("design:type", Date)

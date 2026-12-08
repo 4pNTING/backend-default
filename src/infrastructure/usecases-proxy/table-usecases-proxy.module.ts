@@ -9,6 +9,7 @@ import { RestoreTableUseCase }     from '../../usecases/table/restoreTable.useca
 import { LoadTableUseCase }        from '../../usecases/table/loadTable.usecase';
 import { LoadByIDTableUseCase }    from '../../usecases/table/loadByIDTable.usecase';
 import { LoadTableByZoneUseCase }  from '../../usecases/table/loadTableByZone.usecase';
+import { GenerateTableQrUseCase }  from '../../usecases/table/generateTableQr.usecase';
 
 @Module({
     imports: [RepositoriesModule],
@@ -21,6 +22,7 @@ export class TableUsecasesProxyModule {
     static LOAD_TABLE_PROXY           = 'LoadTableProxy';
     static LOAD_BY_ID_TABLE_PROXY     = 'LoadByIDTableProxy';
     static LOAD_TABLE_BY_ZONE_PROXY   = 'LoadTableByZoneProxy';
+    static GENERATE_TABLE_QR_PROXY    = 'GenerateTableQrProxy';
 
     static register(): DynamicModule {
         return {
@@ -61,6 +63,11 @@ export class TableUsecasesProxyModule {
                     provide: TableUsecasesProxyModule.LOAD_TABLE_BY_ZONE_PROXY,
                     useFactory: (repo: DatabaseTableRepository) => new LoadTableByZoneUseCase(repo),
                 },
+                {
+                    inject: [DatabaseTableRepository],
+                    provide: TableUsecasesProxyModule.GENERATE_TABLE_QR_PROXY,
+                    useFactory: (repo: DatabaseTableRepository) => new GenerateTableQrUseCase(repo),
+                },
             ],
             exports: [
                 TableUsecasesProxyModule.CREATE_TABLE_PROXY,
@@ -70,6 +77,7 @@ export class TableUsecasesProxyModule {
                 TableUsecasesProxyModule.LOAD_TABLE_PROXY,
                 TableUsecasesProxyModule.LOAD_BY_ID_TABLE_PROXY,
                 TableUsecasesProxyModule.LOAD_TABLE_BY_ZONE_PROXY,
+                TableUsecasesProxyModule.GENERATE_TABLE_QR_PROXY,
             ],
         };
     }

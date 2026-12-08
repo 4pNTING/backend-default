@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { randomBytes } from 'crypto';
+import { Injectable, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { TableEntity } from '@infrastructure/entities/table.entity';
@@ -8,6 +9,7 @@ import {
     UpdateTableRequest, DeleteTableRequest,
     LoadAllTableResponse, LoadTableByIdRequest, LoadTableByIdResponse,
     LoadTableByZoneRequest, LoadTableByZoneResponse,
+    GenerateTableQrRequest, GenerateTableQrResponse,
 } from '@domain/models/table.model';
 import { QueryProps } from '@domain/models/query.model';
 import { ActiveStatus } from '@domain/enums/enum';
@@ -171,6 +173,71 @@ export class DatabaseTableRepository implements ITableRepository {
     async findByNumber(number: string): Promise<LoadTableByIdResponse | null> {
         const entity = await this.tableEntity.findOne({ where: { number } });
         if (!entity) return null;
+        return entity as LoadTableByIdResponse;
+    }
+
+    async generateQrToken(params: GenerateTableQrRequest): Promise<GenerateTableQrResponse> {
+        const session = this.dataSource.createQueryRunner();
+        await session.connect();
+        await session.startTransaction();
+        try {
+            const table = await session.manager.findOne(TableEntity, {
+                where: { _id: params.tableId },
+            });
+            if (!table) {
+                throw new BadRequestException('Table not found');
+            }
+            if (table.isActive === ActiveStatus.inactive) {
+                throw new BadRequestException('Cannot generate QR token for an inactive table');
+            }
+
+            const oldQrToken = table.qrToken;
+            const newQrToken = randomBytes(16).toString('hex');
+            const now = new Date();
+
+            await session.manager.update(TableEntity, { _id: params.tableId }, {
+                qrToken: newQrToken,
+                qrTokenUpdatedAt: now,
+            });
+
+            const updatedTable = await session.manager.findOne(TableEntity, {
+                where: { _id: params.tableId },
+            });
+
+            await session.commitTransaction();
+
+            // Invalidate Redis caches
+            await this.redisService.delByPattern(CacheKeys.TABLE_LIST_PATTERN);
+            await this.redisService.del(CacheKeys.TABLE_LIST);
+            await this.redisService.del(CacheKeys.TABLE_BY_ID(params.tableId));
+            if (table.zoneId) {
+                await this.redisService.del(CacheKeys.TABLE_BY_ZONE(table.zoneId));
+            }
+            if (oldQrToken) {
+                await this.redisService.del(CacheKeys.TABLE_BY_QR_TOKEN(oldQrToken));
+            }
+
+            return updatedTable as GenerateTableQrResponse;
+        } catch (error) {
+            await session.rollbackTransaction();
+            throw error;
+        } finally {
+            await session.release();
+        }
+    }
+
+    async findByQrToken(qrToken: string): Promise<LoadTableByIdResponse | null> {
+        if (!qrToken) return null;
+        const cached = await this.redisService.get<LoadTableByIdResponse>(CacheKeys.TABLE_BY_QR_TOKEN(qrToken));
+        if (cached) return cached;
+
+        const entity = await this.tableEntity.findOne({
+            where: { qrToken, isActive: ActiveStatus.active },
+            relations: ['zone'],
+        });
+        if (!entity) return null;
+
+        await this.redisService.set(CacheKeys.TABLE_BY_QR_TOKEN(qrToken), entity, 60);
         return entity as LoadTableByIdResponse;
     }
 }

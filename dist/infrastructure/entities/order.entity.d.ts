@@ -8,8 +8,9 @@ export declare class OrderEntity implements OrderModel {
     orderNumber: string;
     tableId: string;
     table: TableEntity;
-    staffId: string;
+    staffId: string | null;
     staff: UserEntity;
+    source: string;
     status: OrderStatus;
     note: string;
     subTotal: number;

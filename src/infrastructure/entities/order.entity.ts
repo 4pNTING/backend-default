@@ -24,12 +24,15 @@ export class OrderEntity implements OrderModel {
     @JoinColumn({ name: 'tableId' })
     table: TableEntity;
 
-    @Column({ type: 'uuid' })
-    staffId: string;
+    @Column({ type: 'uuid', nullable: true })
+    staffId: string | null;
 
     @ManyToOne(() => UserEntity, { eager: false, onDelete: 'SET NULL', nullable: true })
     @JoinColumn({ name: 'staffId' })
     staff: UserEntity;
+
+    @Column({ type: 'varchar', length: 20, default: 'POS' })
+    source: string;
 
     @Column({
         type: 'enum',

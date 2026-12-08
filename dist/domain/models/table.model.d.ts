@@ -8,6 +8,8 @@ export declare class TableModel {
     capacity: number;
     status: TableStatus;
     isActive: ActiveStatus;
+    qrToken?: string;
+    qrTokenUpdatedAt?: Date;
     createdAt?: Date;
     updatedAt?: Date;
 }
@@ -58,4 +60,9 @@ export declare class LoadTableByZoneRequest {
 }
 export declare class LoadTableByZoneResponse {
     items: TableModel[];
+}
+export declare class GenerateTableQrRequest {
+    tableId: string;
+}
+export declare class GenerateTableQrResponse extends TableModel {
 }

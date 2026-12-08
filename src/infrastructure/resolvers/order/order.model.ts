@@ -26,8 +26,14 @@ export class OrderItem {
     @Field(() => Float)
     totalPrice: number;
 
+    @Field(() => String, { nullable: true })
+    status?: OrderStatus;
+
     @Field({ nullable: true })
     note?: string;
+
+    @Field({ nullable: true })
+    createdAt?: Date;
 }
 
 // ─── Order Object ─────────────────────────────────────────
@@ -42,8 +48,11 @@ export class Order {
     @Field()
     tableId: string;
 
-    @Field()
-    staffId: string;
+    @Field({ nullable: true })
+    staffId?: string;
+
+    @Field({ nullable: true })
+    source?: string;
 
     @Field(() => String)
     status: OrderStatus;

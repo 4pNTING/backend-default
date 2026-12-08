@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.LoadTableByZoneResponse = exports.LoadTableByZoneRequest = exports.LoadTableByIdResponse = exports.LoadTableByIdRequest = exports.LoadAllTableResponse = exports.LoadAllTableRequest = exports.RestoreTableResponse = exports.RestoreTableRequest = exports.DeleteTableResponse = exports.DeleteTableRequest = exports.UpdateTableResponse = exports.UpdateTableRequest = exports.CreateTableResponse = exports.CreateTableRequest = exports.TableModel = void 0;
+exports.GenerateTableQrResponse = exports.GenerateTableQrRequest = exports.LoadTableByZoneResponse = exports.LoadTableByZoneRequest = exports.LoadTableByIdResponse = exports.LoadTableByIdRequest = exports.LoadAllTableResponse = exports.LoadAllTableRequest = exports.RestoreTableResponse = exports.RestoreTableRequest = exports.DeleteTableResponse = exports.DeleteTableRequest = exports.UpdateTableResponse = exports.UpdateTableRequest = exports.CreateTableResponse = exports.CreateTableRequest = exports.TableModel = void 0;
 class TableModel {
 }
 exports.TableModel = TableModel;
@@ -46,4 +46,10 @@ exports.LoadTableByZoneRequest = LoadTableByZoneRequest;
 class LoadTableByZoneResponse {
 }
 exports.LoadTableByZoneResponse = LoadTableByZoneResponse;
+class GenerateTableQrRequest {
+}
+exports.GenerateTableQrRequest = GenerateTableQrRequest;
+class GenerateTableQrResponse extends TableModel {
+}
+exports.GenerateTableQrResponse = GenerateTableQrResponse;
 //# sourceMappingURL=table.model.js.map

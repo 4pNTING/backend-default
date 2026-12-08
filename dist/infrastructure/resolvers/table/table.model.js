@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.LoadTableByZoneDto = exports.RestoreTableDto = exports.DeleteTableDto = exports.LoadTableByIdDto = exports.LoadTableDto = exports.UpdateTableDto = exports.CreateTableDto = exports.RestoreTableResponse = exports.DeleteTableResponse = exports.UpdateTableResponse = exports.CreateTableResponse = exports.LoadTableByIdResponse = exports.LoadTableResponse = exports.Table = exports.TableStatus = exports.ActiveStatus = void 0;
+exports.GenerateTableQrDto = exports.LoadTableByZoneDto = exports.RestoreTableDto = exports.DeleteTableDto = exports.LoadTableByIdDto = exports.LoadTableDto = exports.UpdateTableDto = exports.CreateTableDto = exports.GenerateTableQrResponse = exports.RestoreTableResponse = exports.DeleteTableResponse = exports.UpdateTableResponse = exports.CreateTableResponse = exports.LoadTableByIdResponse = exports.LoadTableResponse = exports.Table = exports.TableStatus = exports.ActiveStatus = void 0;
 const graphql_1 = require("@nestjs/graphql");
 const class_validator_1 = require("class-validator");
 const enum_1 = require("../../../domain/enums/enum");
@@ -50,6 +50,14 @@ __decorate([
     (0, graphql_1.Field)(() => String, { nullable: true }),
     __metadata("design:type", String)
 ], Table.prototype, "isActive", void 0);
+__decorate([
+    (0, graphql_1.Field)({ nullable: true }),
+    __metadata("design:type", String)
+], Table.prototype, "qrToken", void 0);
+__decorate([
+    (0, graphql_1.Field)({ nullable: true }),
+    __metadata("design:type", Date)
+], Table.prototype, "qrTokenUpdatedAt", void 0);
 __decorate([
     (0, graphql_1.Field)({ nullable: true }),
     __metadata("design:type", Date)
@@ -125,6 +133,20 @@ __decorate([
 exports.RestoreTableResponse = RestoreTableResponse = __decorate([
     (0, graphql_1.ObjectType)()
 ], RestoreTableResponse);
+let GenerateTableQrResponse = class GenerateTableQrResponse {
+};
+exports.GenerateTableQrResponse = GenerateTableQrResponse;
+__decorate([
+    (0, graphql_1.Field)(() => Table, { nullable: true }),
+    __metadata("design:type", Table)
+], GenerateTableQrResponse.prototype, "table", void 0);
+__decorate([
+    (0, graphql_1.Field)({ nullable: true }),
+    __metadata("design:type", String)
+], GenerateTableQrResponse.prototype, "qrToken", void 0);
+exports.GenerateTableQrResponse = GenerateTableQrResponse = __decorate([
+    (0, graphql_1.ObjectType)()
+], GenerateTableQrResponse);
 let CreateTableDto = class CreateTableDto {
 };
 exports.CreateTableDto = CreateTableDto;
@@ -294,4 +316,16 @@ __decorate([
 exports.LoadTableByZoneDto = LoadTableByZoneDto = __decorate([
     (0, graphql_1.InputType)()
 ], LoadTableByZoneDto);
+let GenerateTableQrDto = class GenerateTableQrDto {
+};
+exports.GenerateTableQrDto = GenerateTableQrDto;
+__decorate([
+    (0, graphql_1.Field)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsNotEmpty)(),
+    __metadata("design:type", String)
+], GenerateTableQrDto.prototype, "tableId", void 0);
+exports.GenerateTableQrDto = GenerateTableQrDto = __decorate([
+    (0, graphql_1.InputType)()
+], GenerateTableQrDto);
 //# sourceMappingURL=table.model.js.map

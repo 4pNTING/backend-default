@@ -1,3 +1,7 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
 type Category {
   _id: String
   uniqueId: Int
@@ -120,6 +124,8 @@ type Table {
   capacity: Int!
   status: String!
   isActive: String
+  qrToken: String
+  qrTokenUpdatedAt: DateTime
   createdAt: DateTime
   updatedAt: DateTime
 }
@@ -147,6 +153,11 @@ type DeleteTableResponse {
 
 type RestoreTableResponse {
   table: Table
+}
+
+type GenerateTableQrResponse {
+  table: Table
+  qrToken: String
 }
 
 type MenuItem {
@@ -223,14 +234,17 @@ type OrderItem {
   quantity: Int!
   unitPrice: Float!
   totalPrice: Float!
+  status: String
   note: String
+  createdAt: DateTime
 }
 
 type Order {
   _id: String
   orderNumber: String!
   tableId: String!
-  staffId: String!
+  staffId: String
+  source: String
   status: String!
   note: String
   subTotal: Float!
@@ -478,6 +492,90 @@ type SetMenuItemRecipeResponse {
   recipes: [RecipeItem!]!
 }
 
+type PublicZone {
+  _id: String!
+  name: String!
+}
+
+type PublicTable {
+  _id: String!
+  number: String!
+  zoneId: String!
+  capacity: Int!
+  status: String!
+  zone: PublicZone
+}
+
+type PublicCategory {
+  _id: String!
+  name: String!
+  description: String
+  photo: String
+}
+
+type PublicMenuOption {
+  _id: String!
+  menuItemId: String!
+  name: String!
+  extraPrice: Float!
+}
+
+type PublicMenuItem {
+  _id: String!
+  name: String!
+  description: String
+  photo: String
+  price: Float!
+  categoryId: String!
+  isAvailable: Boolean!
+  options: [PublicMenuOption!]!
+}
+
+type LoadPublicMenuResponse {
+  table: PublicTable!
+  categories: [PublicCategory!]!
+  menuItems: [PublicMenuItem!]!
+}
+
+type PublicOrderItem {
+  _id: String!
+  orderId: String!
+  menuItemId: String!
+  menuItemName: String!
+  quantity: Int!
+  unitPrice: Float!
+  totalPrice: Float!
+  status: String!
+  note: String
+  createdAt: DateTime
+}
+
+type PublicOrder {
+  _id: String!
+  orderNumber: String!
+  tableId: String!
+  source: String!
+  status: String!
+  note: String
+  subTotal: Float!
+  discount: Float!
+  total: Float!
+  items: [PublicOrderItem!]!
+  createdAt: DateTime
+  updatedAt: DateTime
+}
+
+type CreatePublicOrderResponse {
+  isNewOrder: Boolean!
+  order: PublicOrder!
+  addedItems: [PublicOrderItem!]!
+}
+
+type LoadPublicTableOrderResponse {
+  table: PublicTable!
+  order: PublicOrder
+}
+
 """DateTime scalar — returns ISO 8601 UTC string"""
 scalar DateTime
 
@@ -505,6 +603,8 @@ type Query {
   loadLowStockAlert: LoadLowStockAlertResponse!
   loadRecipeByMenuItem(menuItemId: String!): LoadRecipeByMenuItemResponse!
   loadStockHistory(input: LoadStockHistoryDto): LoadStockHistoryResponse!
+  loadPublicMenu(input: LoadPublicMenuDto!): LoadPublicMenuResponse!
+  loadPublicTableOrder(input: LoadPublicTableOrderDto!): LoadPublicTableOrderResponse!
 }
 
 input LoadCategoryDto {
@@ -647,6 +747,19 @@ input LoadStockHistoryDto {
   limit: Int
 }
 
+input LoadPublicMenuDto {
+  qrToken: String!
+  tableId: String
+  categoryId: String
+  keyword: String
+  onlyAvailable: Boolean
+}
+
+input LoadPublicTableOrderDto {
+  qrToken: String!
+  tableId: String
+}
+
 type Mutation {
   createCategory(input: CreateCategoryDto!): CreateCategoryResponse!
   updateCategory(input: UpdateCategoryDto!): UpdateCategoryResponse!
@@ -664,6 +777,7 @@ type Mutation {
   updateTable(input: UpdateTableDto!): UpdateTableResponse!
   deleteTable(input: DeleteTableDto!): DeleteTableResponse!
   restoreTable(input: RestoreTableDto!): RestoreTableResponse!
+  generateTableQr(input: GenerateTableQrDto!): GenerateTableQrResponse!
   createMenuItem(input: CreateMenuItemDto!): CreateMenuItemResponse!
   updateMenuItem(input: UpdateMenuItemDto!): UpdateMenuItemResponse!
   deleteMenuItem(input: DeleteMenuItemDto!): DeleteMenuItemResponse!
@@ -691,6 +805,7 @@ type Mutation {
   deleteInventoryItem(input: DeleteInventoryItemDto!): DeleteInventoryItemResponse!
   adjustStock(input: AdjustStockDto!): AdjustStockResponse!
   setMenuItemRecipe(input: SetMenuItemRecipeDto!): SetMenuItemRecipeResponse!
+  createPublicOrder(input: CreatePublicOrderDto!): CreatePublicOrderResponse!
 }
 
 input CreateCategoryDto {
@@ -781,6 +896,10 @@ input DeleteTableDto {
 
 input RestoreTableDto {
   _id: String!
+}
+
+input GenerateTableQrDto {
+  tableId: String!
 }
 
 input CreateMenuItemDto {
@@ -1003,4 +1122,18 @@ input SetMenuItemRecipeDto {
 input RecipeIngredientInput {
   inventoryItemId: String!
   quantityRequired: Float!
+}
+
+input CreatePublicOrderDto {
+  qrToken: String!
+  tableId: String
+  note: String
+  items: [PublicOrderItemInput!]!
+}
+
+input PublicOrderItemInput {
+  menuItemId: String!
+  quantity: Int!
+  optionIds: [String!]
+  note: String
 }

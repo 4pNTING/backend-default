@@ -1,3 +1,4 @@
+import { randomBytes } from 'crypto';
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
@@ -153,9 +154,27 @@ export class DatabaseOrderRepository implements IOrderRepository {
     }
 
     async updateStatus(params: UpdateOrderStatusRequest): Promise<void> {
+        const order = await this.orderEntity.findOne({ where: { _id: params._id } });
         await this.orderEntity.update({ _id: params._id }, { status: params.status });
+
+        // Sync pending/active item statuses with order status without overwriting already served/cancelled items
+        if ([OrderStatus.confirmed, OrderStatus.preparing, OrderStatus.served, OrderStatus.cancelled].includes(params.status)) {
+            await this.orderItemEntity
+                .createQueryBuilder()
+                .update(OrderItemEntity)
+                .set({ status: params.status })
+                .where('orderId = :orderId', { orderId: params._id })
+                .andWhere('status NOT IN (:...finalStatuses)', {
+                    finalStatuses: [OrderStatus.served, OrderStatus.cancelled],
+                })
+                .execute();
+        }
+
         await this.redisService.del(CacheKeys.ORDER_BY_ID(params._id));
         await this.redisService.del(CacheKeys.ORDER_LIST);
+        if (order?.tableId) {
+            await this.redisService.del(CacheKeys.ORDER_BY_TABLE(order.tableId));
+        }
     }
 
     async cancel(params: CancelOrderRequest): Promise<void> {
@@ -288,9 +307,12 @@ export class DatabaseOrderRepository implements IOrderRepository {
                 tableId: params.toTableId,
             });
 
-            // 5. Update source table status to available
+            // 5. Update source table status to available + rotate qrToken so old QR cannot be reused
+            const rotatedQrToken = randomBytes(16).toString('hex');
             await session.manager.update(TableEntity, { _id: params.fromTableId }, {
                 status: TableStatus.available,
+                qrToken: rotatedQrToken,
+                qrTokenUpdatedAt: new Date(),
             });
 
             // 6. Update destination table status to occupied
@@ -319,6 +341,9 @@ export class DatabaseOrderRepository implements IOrderRepository {
             await this.redisService.delByPattern(CacheKeys.TABLE_LIST_PATTERN);
             if (fromTable.zoneId) {
                 await this.redisService.del(CacheKeys.TABLE_BY_ZONE(fromTable.zoneId));
+            }
+            if (fromTable.qrToken) {
+                await this.redisService.del(CacheKeys.TABLE_BY_QR_TOKEN(fromTable.qrToken));
             }
             if (toTable.zoneId) {
                 await this.redisService.del(CacheKeys.TABLE_BY_ZONE(toTable.zoneId));

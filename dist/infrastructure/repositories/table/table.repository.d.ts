@@ -1,7 +1,7 @@
 import { DataSource, Repository } from 'typeorm';
 import { TableEntity } from '../../entities/table.entity.js';
 import { ITableRepository } from '../../../domain/repositories/table.repository.interface.js';
-import { CreateTableRequest, CreateTableResponse, UpdateTableRequest, DeleteTableRequest, LoadAllTableResponse, LoadTableByIdRequest, LoadTableByIdResponse, LoadTableByZoneRequest, LoadTableByZoneResponse } from '../../../domain/models/table.model.js';
+import { CreateTableRequest, CreateTableResponse, UpdateTableRequest, DeleteTableRequest, LoadAllTableResponse, LoadTableByIdRequest, LoadTableByIdResponse, LoadTableByZoneRequest, LoadTableByZoneResponse, GenerateTableQrRequest, GenerateTableQrResponse } from '../../../domain/models/table.model.js';
 import { QueryProps } from '../../../domain/models/query.model.js';
 import { RedisService } from '../../cache/redis.service';
 export declare class DatabaseTableRepository implements ITableRepository {
@@ -17,4 +17,6 @@ export declare class DatabaseTableRepository implements ITableRepository {
     findById(params: LoadTableByIdRequest): Promise<LoadTableByIdResponse | null>;
     findByZone(params: LoadTableByZoneRequest): Promise<LoadTableByZoneResponse>;
     findByNumber(number: string): Promise<LoadTableByIdResponse | null>;
+    generateQrToken(params: GenerateTableQrRequest): Promise<GenerateTableQrResponse>;
+    findByQrToken(qrToken: string): Promise<LoadTableByIdResponse | null>;
 }

@@ -18,6 +18,7 @@ export declare const CacheKeys: {
     readonly TABLE_LIST_QUERY: (query: any) => string;
     readonly TABLE_BY_ID: (id: string) => string;
     readonly TABLE_BY_ZONE: (zoneId: string) => string;
+    readonly TABLE_BY_QR_TOKEN: (token: string) => string;
     readonly TABLE_PATTERN: "table:*";
     readonly TABLE_LIST_PATTERN: "table:list:*";
     readonly MENU_ITEM_LIST: "menu_item:list";

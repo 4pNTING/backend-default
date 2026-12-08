@@ -45,6 +45,12 @@ export class TableEntity implements TableModel {
     })
     isActive: ActiveStatus;
 
+    @Column({ nullable: true, unique: true })
+    qrToken: string;
+
+    @Column({ type: 'timestamp', nullable: true })
+    qrTokenUpdatedAt: Date;
+
     @CreateDateColumn()
     createdAt: Date;
 

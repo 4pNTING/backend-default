@@ -37,6 +37,7 @@ const inventory_item_entity_1 = require("../entities/inventory-item.entity");
 const recipe_item_entity_1 = require("../entities/recipe-item.entity");
 const stock_transaction_entity_1 = require("../entities/stock-transaction.entity");
 const inventory_repository_1 = require("./inventory/inventory.repository");
+const public_qr_repository_1 = require("./public-qr/public-qr.repository");
 let RepositoriesModule = class RepositoriesModule {
 };
 exports.RepositoriesModule = RepositoriesModule;
@@ -75,6 +76,7 @@ exports.RepositoriesModule = RepositoriesModule = __decorate([
             customer_repository_1.DatabaseCustomerRepository,
             attachment_repository_1.DatabaseAttachmentRepository,
             inventory_repository_1.DatabaseInventoryRepository,
+            public_qr_repository_1.DatabasePublicQrRepository,
         ],
         exports: [
             category_repository_1.DatabaseCategoryRepository,
@@ -89,6 +91,7 @@ exports.RepositoriesModule = RepositoriesModule = __decorate([
             customer_repository_1.DatabaseCustomerRepository,
             attachment_repository_1.DatabaseAttachmentRepository,
             inventory_repository_1.DatabaseInventoryRepository,
+            public_qr_repository_1.DatabasePublicQrRepository,
         ],
     })
 ], RepositoriesModule);

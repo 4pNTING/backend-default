@@ -62,6 +62,14 @@ __decorate([
     __metadata("design:type", String)
 ], TableEntity.prototype, "isActive", void 0);
 __decorate([
+    (0, typeorm_1.Column)({ nullable: true, unique: true }),
+    __metadata("design:type", String)
+], TableEntity.prototype, "qrToken", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'timestamp', nullable: true }),
+    __metadata("design:type", Date)
+], TableEntity.prototype, "qrTokenUpdatedAt", void 0);
+__decorate([
     (0, typeorm_1.CreateDateColumn)(),
     __metadata("design:type", Date)
 ], TableEntity.prototype, "createdAt", void 0);

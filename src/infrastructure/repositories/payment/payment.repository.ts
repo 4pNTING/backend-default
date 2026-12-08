@@ -1,3 +1,4 @@
+import { randomBytes } from 'crypto';
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
@@ -76,10 +77,17 @@ export class DatabasePaymentRepository implements IPaymentRepository {
             // 6. Auto Stock Deduction (ตัดสต็อกอัตโนมัติตามสูตรใน Transaction เดียวกัน)
             await this.inventoryRepository.deductStockForOrder(params.orderId, session);
 
-            // 7. อัปเดตโต๊ะกลับเป็น available
+            // 7. อัปเดตโต๊ะกลับเป็น available + รีเซ็ต qrToken ใหม่เพื่อความปลอดภัย (ป้องกันลูกค้าเก่าใช้ QR เดิมสั่ง)
+            let oldTable: TableEntity | null = null;
             if (order.tableId) {
+                oldTable = await session.manager.findOne(TableEntity, {
+                    where: { _id: order.tableId },
+                });
+                const newQrToken = randomBytes(16).toString('hex');
                 await session.manager.update(TableEntity, { _id: order.tableId }, {
                     status: TableStatus.available,
+                    qrToken: newQrToken,
+                    qrTokenUpdatedAt: new Date(),
                 });
             }
 
@@ -90,8 +98,16 @@ export class DatabasePaymentRepository implements IPaymentRepository {
             await this.redisService.del(CacheKeys.ORDER_LIST);
             await this.redisService.del(CacheKeys.PAYMENT_BY_ORDER(params.orderId));
             if (order.tableId) {
+                await this.redisService.del(CacheKeys.ORDER_BY_TABLE(order.tableId));
                 await this.redisService.del(CacheKeys.TABLE_BY_ID(order.tableId));
+                await this.redisService.del(CacheKeys.TABLE_LIST);
                 await this.redisService.delByPattern(CacheKeys.TABLE_LIST_PATTERN);
+                if (oldTable?.zoneId) {
+                    await this.redisService.del(CacheKeys.TABLE_BY_ZONE(oldTable.zoneId));
+                }
+                if (oldTable?.qrToken) {
+                    await this.redisService.del(CacheKeys.TABLE_BY_QR_TOKEN(oldTable.qrToken));
+                }
             }
 
             return savedPayment as ProcessPaymentResponse;

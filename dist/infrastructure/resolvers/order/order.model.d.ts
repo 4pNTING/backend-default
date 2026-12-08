@@ -7,13 +7,16 @@ export declare class OrderItem {
     quantity: number;
     unitPrice: number;
     totalPrice: number;
+    status?: OrderStatus;
     note?: string;
+    createdAt?: Date;
 }
 export declare class Order {
     _id: string;
     orderNumber: string;
     tableId: string;
-    staffId: string;
+    staffId?: string;
+    source?: string;
     status: OrderStatus;
     note?: string;
     subTotal: number;

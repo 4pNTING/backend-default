@@ -21,6 +21,7 @@ import { PaymentUsecasesProxyModule } from './infrastructure/usecases-proxy/paym
 import { CustomerUsecasesProxyModule } from './infrastructure/usecases-proxy/customer-usecases-proxy.module';
 import { AttachmentUsecasesProxyModule } from './infrastructure/usecases-proxy/attachment-usecases-proxy.module';
 import { InventoryUsecasesProxyModule } from './infrastructure/usecases-proxy/inventory-usecases-proxy.module';
+import { PublicQrUsecasesProxyModule } from './infrastructure/usecases-proxy/public-qr-usecases-proxy.module';
 
 // Controllers
 import { CategoryController } from './infrastructure/controllers/category/category.controller';
@@ -62,6 +63,7 @@ import { PaymentResolver } from './infrastructure/resolvers/payment/payment.reso
 import { CustomerResolver } from './infrastructure/resolvers/customer/customer.resolver';
 import { AttachmentResolver } from './infrastructure/resolvers/attachment/attachment.resolver';
 import { InventoryResolver } from './infrastructure/resolvers/inventory/inventory.resolver';
+import { PublicQrResolver } from './infrastructure/resolvers/public-qr/public-qr.resolver';
 
 import { JwtStrategy } from './infrastructure/common/jwt.strategy';
 import { RedisModule } from './infrastructure/cache/redis.module';
@@ -144,6 +146,7 @@ import { RedisModule } from './infrastructure/cache/redis.module';
         CustomerUsecasesProxyModule.register(),
         AttachmentUsecasesProxyModule.register(),
         InventoryUsecasesProxyModule.register(),
+        PublicQrUsecasesProxyModule.register(),
     ],
     controllers: [
         // 5. Register Controllers
@@ -170,6 +173,7 @@ import { RedisModule } from './infrastructure/cache/redis.module';
         CustomerResolver,
         AttachmentResolver,
         InventoryResolver,
+        PublicQrResolver,
     ],
 })
 export class AppModule { }

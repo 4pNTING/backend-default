@@ -13,6 +13,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.DatabaseOrderRepository = void 0;
+const crypto_1 = require("crypto");
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
@@ -139,9 +140,24 @@ let DatabaseOrderRepository = class DatabaseOrderRepository {
         }
     }
     async updateStatus(params) {
+        const order = await this.orderEntity.findOne({ where: { _id: params._id } });
         await this.orderEntity.update({ _id: params._id }, { status: params.status });
+        if ([enum_1.OrderStatus.confirmed, enum_1.OrderStatus.preparing, enum_1.OrderStatus.served, enum_1.OrderStatus.cancelled].includes(params.status)) {
+            await this.orderItemEntity
+                .createQueryBuilder()
+                .update(order_item_entity_1.OrderItemEntity)
+                .set({ status: params.status })
+                .where('orderId = :orderId', { orderId: params._id })
+                .andWhere('status NOT IN (:...finalStatuses)', {
+                finalStatuses: [enum_1.OrderStatus.served, enum_1.OrderStatus.cancelled],
+            })
+                .execute();
+        }
         await this.redisService.del(cache_keys_constants_1.CacheKeys.ORDER_BY_ID(params._id));
         await this.redisService.del(cache_keys_constants_1.CacheKeys.ORDER_LIST);
+        if (order?.tableId) {
+            await this.redisService.del(cache_keys_constants_1.CacheKeys.ORDER_BY_TABLE(order.tableId));
+        }
     }
     async cancel(params) {
         await this.orderEntity.update({ _id: params._id }, { status: enum_1.OrderStatus.cancelled });
@@ -257,8 +273,11 @@ let DatabaseOrderRepository = class DatabaseOrderRepository {
             await session.manager.update(order_entity_1.OrderEntity, { _id: params.orderId }, {
                 tableId: params.toTableId,
             });
+            const rotatedQrToken = (0, crypto_1.randomBytes)(16).toString('hex');
             await session.manager.update(table_entity_1.TableEntity, { _id: params.fromTableId }, {
                 status: enum_1.TableStatus.available,
+                qrToken: rotatedQrToken,
+                qrTokenUpdatedAt: new Date(),
             });
             await session.manager.update(table_entity_1.TableEntity, { _id: params.toTableId }, {
                 status: enum_1.TableStatus.occupied,
@@ -279,6 +298,9 @@ let DatabaseOrderRepository = class DatabaseOrderRepository {
             await this.redisService.delByPattern(cache_keys_constants_1.CacheKeys.TABLE_LIST_PATTERN);
             if (fromTable.zoneId) {
                 await this.redisService.del(cache_keys_constants_1.CacheKeys.TABLE_BY_ZONE(fromTable.zoneId));
+            }
+            if (fromTable.qrToken) {
+                await this.redisService.del(cache_keys_constants_1.CacheKeys.TABLE_BY_QR_TOKEN(fromTable.qrToken));
             }
             if (toTable.zoneId) {
                 await this.redisService.del(cache_keys_constants_1.CacheKeys.TABLE_BY_ZONE(toTable.zoneId));

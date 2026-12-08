@@ -11,6 +11,8 @@ export declare class TableEntity implements TableModel {
     capacity: number;
     status: TableStatus;
     isActive: ActiveStatus;
+    qrToken: string;
+    qrTokenUpdatedAt: Date;
     createdAt: Date;
     updatedAt: Date;
     deletedAt: Date;

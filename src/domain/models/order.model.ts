@@ -9,7 +9,9 @@ export class OrderItemModel {
     quantity: number;
     unitPrice: number;       // snapshot ราคาตอนสั่ง
     totalPrice: number;
+    status?: OrderStatus;
     note?: string;
+    createdAt?: Date;
 }
 
 // ─── Order Model ──────────────────────────────────────────
@@ -17,7 +19,8 @@ export class OrderModel {
     _id: string;
     orderNumber: string;     // เช่น ORD-20260626-001
     tableId: string;         // FK → Table
-    staffId: string;         // FK → User
+    staffId?: string | null; // FK → User (nullable สำหรับออเดอร์จาก QR)
+    source?: string;         // 'POS' | 'QR'
     status: OrderStatus;
     note?: string;
     subTotal: number;

@@ -4,6 +4,7 @@ import {
     ManyToOne, JoinColumn
 } from 'typeorm';
 import { OrderItemModel } from '../../domain/models/order.model';
+import { OrderStatus } from '../../domain/enums/enum';
 import { OrderEntity } from './order.entity';
 
 @Entity('order_items')
@@ -35,6 +36,13 @@ export class OrderItemEntity implements OrderItemModel {
 
     @Column({ nullable: true })
     note: string;
+
+    @Column({
+        type: 'enum',
+        enum: OrderStatus,
+        default: OrderStatus.pending,
+    })
+    status: OrderStatus;
 
     @CreateDateColumn()
     createdAt: Date;

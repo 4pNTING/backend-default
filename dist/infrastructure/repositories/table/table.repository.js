@@ -13,6 +13,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.DatabaseTableRepository = void 0;
+const crypto_1 = require("crypto");
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
@@ -174,6 +175,65 @@ let DatabaseTableRepository = class DatabaseTableRepository {
         const entity = await this.tableEntity.findOne({ where: { number } });
         if (!entity)
             return null;
+        return entity;
+    }
+    async generateQrToken(params) {
+        const session = this.dataSource.createQueryRunner();
+        await session.connect();
+        await session.startTransaction();
+        try {
+            const table = await session.manager.findOne(table_entity_1.TableEntity, {
+                where: { _id: params.tableId },
+            });
+            if (!table) {
+                throw new common_1.BadRequestException('Table not found');
+            }
+            if (table.isActive === enum_1.ActiveStatus.inactive) {
+                throw new common_1.BadRequestException('Cannot generate QR token for an inactive table');
+            }
+            const oldQrToken = table.qrToken;
+            const newQrToken = (0, crypto_1.randomBytes)(16).toString('hex');
+            const now = new Date();
+            await session.manager.update(table_entity_1.TableEntity, { _id: params.tableId }, {
+                qrToken: newQrToken,
+                qrTokenUpdatedAt: now,
+            });
+            const updatedTable = await session.manager.findOne(table_entity_1.TableEntity, {
+                where: { _id: params.tableId },
+            });
+            await session.commitTransaction();
+            await this.redisService.delByPattern(cache_keys_constants_1.CacheKeys.TABLE_LIST_PATTERN);
+            await this.redisService.del(cache_keys_constants_1.CacheKeys.TABLE_LIST);
+            await this.redisService.del(cache_keys_constants_1.CacheKeys.TABLE_BY_ID(params.tableId));
+            if (table.zoneId) {
+                await this.redisService.del(cache_keys_constants_1.CacheKeys.TABLE_BY_ZONE(table.zoneId));
+            }
+            if (oldQrToken) {
+                await this.redisService.del(cache_keys_constants_1.CacheKeys.TABLE_BY_QR_TOKEN(oldQrToken));
+            }
+            return updatedTable;
+        }
+        catch (error) {
+            await session.rollbackTransaction();
+            throw error;
+        }
+        finally {
+            await session.release();
+        }
+    }
+    async findByQrToken(qrToken) {
+        if (!qrToken)
+            return null;
+        const cached = await this.redisService.get(cache_keys_constants_1.CacheKeys.TABLE_BY_QR_TOKEN(qrToken));
+        if (cached)
+            return cached;
+        const entity = await this.tableEntity.findOne({
+            where: { qrToken, isActive: enum_1.ActiveStatus.active },
+            relations: ['zone'],
+        });
+        if (!entity)
+            return null;
+        await this.redisService.set(cache_keys_constants_1.CacheKeys.TABLE_BY_QR_TOKEN(qrToken), entity, 60);
         return entity;
     }
 };
