@@ -4,7 +4,7 @@ import {
     ManyToOne, JoinColumn
 } from 'typeorm';
 import { OrderItemModel } from '../../domain/models/order.model';
-import { OrderStatus } from '../../domain/enums/enum';
+import { CategoryType, OrderStatus } from '../../domain/enums/enum';
 import { OrderEntity } from './order.entity';
 
 @Entity('order_items')
@@ -21,6 +21,16 @@ export class OrderItemEntity implements OrderItemModel {
 
     @Column({ type: 'uuid' })
     menuItemId: string;
+
+    @Column({ type: 'uuid', nullable: true })
+    categoryId: string | null;
+
+    @Column({
+        type: 'enum',
+        enum: CategoryType,
+        default: CategoryType.food,
+    })
+    itemType: CategoryType;
 
     @Column()
     menuItemName: string;    // snapshot ชื่ออาหารตอนสั่ง

@@ -32,6 +32,14 @@ __decorate([
     __metadata("design:type", String)
 ], CategoryEntity.prototype, "name", void 0);
 __decorate([
+    (0, typeorm_1.Column)({
+        type: 'enum',
+        enum: enum_1.CategoryType,
+        default: enum_1.CategoryType.food,
+    }),
+    __metadata("design:type", String)
+], CategoryEntity.prototype, "type", void 0);
+__decorate([
     (0, typeorm_1.Column)({ nullable: true }),
     __metadata("design:type", String)
 ], CategoryEntity.prototype, "description", void 0);

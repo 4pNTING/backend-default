@@ -7,13 +7,16 @@ export class UpdateCategoryAction {
 
   public async execute(params: UpdateCategoryRequest): Promise<void> {
     try {
-      await this.session.manager.update(CategoryEntity, params._id, {
-        name: params.name,
-        description: params.description,
-        photo: params.photo,
-        isActive: params.isActive,
-        updatedAt: new Date()
-      });
+      const updateData: Partial<CategoryEntity> = {
+        updatedAt: new Date(),
+      };
+      if (params.name !== undefined) updateData.name = params.name;
+      if (params.type !== undefined) updateData.type = params.type;
+      if (params.description !== undefined) updateData.description = params.description;
+      if (params.photo !== undefined) updateData.photo = params.photo;
+      if (params.isActive !== undefined) updateData.isActive = params.isActive;
+
+      await this.session.manager.update(CategoryEntity, params._id, updateData);
     } catch (error) {
       console.error('ERROR UpdateCategoryAction', error?.message);
       throw error instanceof Error ? error : new Error(error?.message);

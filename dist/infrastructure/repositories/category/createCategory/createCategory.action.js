@@ -23,6 +23,7 @@ class CreateCategoryAction extends category_model_1.CategoryModel {
     async validateAndBuildParams(params) {
         try {
             this.name = params.name;
+            this.type = params.type ?? enum_1.CategoryType.food;
             this.description = params.description;
             this.photo = params.photo;
             this.isActive = params.isActive ?? enum_1.ActiveStatus.active;
@@ -38,6 +39,7 @@ class CreateCategoryAction extends category_model_1.CategoryModel {
         try {
             const entity = this.session.manager.create(category_entity_1.CategoryEntity, {
                 name: this.name,
+                type: this.type,
                 description: this.description,
                 photo: this.photo,
                 isActive: this.isActive,
@@ -64,6 +66,7 @@ class CreateCategoryAction extends category_model_1.CategoryModel {
                 uniqueId: this.uniqueId,
                 uid: this.uid,
                 name: this.name,
+                type: this.type,
                 description: this.description,
                 photo: this.photo,
                 createdAt: this.createdAt,

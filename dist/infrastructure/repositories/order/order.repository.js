@@ -20,6 +20,7 @@ const typeorm_2 = require("typeorm");
 const order_entity_1 = require("../../entities/order.entity.js");
 const order_item_entity_1 = require("../../entities/order-item.entity.js");
 const table_entity_1 = require("../../entities/table.entity.js");
+const menu_item_entity_1 = require("../../entities/menu-item.entity.js");
 const enum_1 = require("../../../domain/enums/enum.js");
 const redis_service_1 = require("../../cache/redis.service");
 const cache_keys_constants_1 = require("../../cache/cache-keys.constants");
@@ -78,10 +79,16 @@ let DatabaseOrderRepository = class DatabaseOrderRepository {
             if (order.status === enum_1.OrderStatus.paid || order.status === enum_1.OrderStatus.cancelled) {
                 throw new common_1.BadRequestException(`Cannot add items to order with status: ${order.status}`);
             }
+            const menuItem = await session.manager.findOne(menu_item_entity_1.MenuItemEntity, {
+                where: { _id: params.menuItemId },
+                relations: ['category'],
+            });
             const totalPrice = params.unitPrice * params.quantity;
             const item = session.manager.create(order_item_entity_1.OrderItemEntity, {
                 orderId: params.orderId,
                 menuItemId: params.menuItemId,
+                categoryId: menuItem?.categoryId ?? null,
+                itemType: menuItem?.category?.type ?? enum_1.CategoryType.food,
                 menuItemName: params.menuItemName,
                 quantity: params.quantity,
                 unitPrice: params.unitPrice,
@@ -98,6 +105,9 @@ let DatabaseOrderRepository = class DatabaseOrderRepository {
             await session.commitTransaction();
             await this.redisService.del(cache_keys_constants_1.CacheKeys.ORDER_BY_ID(params.orderId));
             await this.redisService.del(cache_keys_constants_1.CacheKeys.ORDER_LIST);
+            if (order.tableId) {
+                await this.redisService.del(cache_keys_constants_1.CacheKeys.ORDER_BY_TABLE(order.tableId));
+            }
             return { orderId: params.orderId, item: savedItem };
         }
         catch (error) {

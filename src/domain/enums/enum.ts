@@ -84,6 +84,17 @@ registerEnumType(PaymentMethod, {
     description: 'Payment method used for an order',
 });
 
+// ─── Category Type ────────────────────────────────────────
+export enum CategoryType {
+    food  = 'food',
+    drink = 'drink',
+}
+
+registerEnumType(CategoryType, {
+    name: 'CategoryType',
+    description: 'Type of menu category: food or drink',
+});
+
 // ─── Attachment Status ────────────────────────────────────
 export enum AttachmentStatus {
     pending    = 'pending',     // อยู่ในคิวประมวลผล

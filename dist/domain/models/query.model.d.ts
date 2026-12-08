@@ -23,4 +23,5 @@ export interface QueryProps {
     categoryId?: string;
     tableId?: string;
     status?: string;
+    type?: string;
 }

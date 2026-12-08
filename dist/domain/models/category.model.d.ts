@@ -1,9 +1,10 @@
-import { ActiveStatus } from '../enums/enum';
+import { ActiveStatus, CategoryType } from '../enums/enum';
 export declare class CategoryModel {
     _id: string;
     uniqueId: number;
     uid: string;
     name: string;
+    type?: CategoryType;
     description?: string;
     photo?: string;
     createdAt?: Date;
@@ -12,6 +13,7 @@ export declare class CategoryModel {
 }
 export declare class CreateCategoryRequest {
     name: string;
+    type?: CategoryType;
     description?: string;
     photo?: string;
     isActive?: ActiveStatus;
@@ -21,6 +23,7 @@ export declare class CreateCategoryResponse extends CategoryModel {
 export declare class UpdateCategoryRequest {
     _id: string;
     name?: string;
+    type?: CategoryType;
     description?: string;
     photo?: string;
     isActive?: ActiveStatus;

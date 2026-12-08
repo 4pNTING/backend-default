@@ -1,7 +1,7 @@
 import { QueryRunner } from 'typeorm';
 import { CategoryEntity } from '@infrastructure/entities/category.entity';
 import { CategoryModel, CreateCategoryRequest, CreateCategoryResponse } from '@domain/models/category.model';
-import { ActiveStatus } from '@domain/enums/enum';
+import { ActiveStatus, CategoryType } from '@domain/enums/enum';
 
 export class CreateCategoryAction extends CategoryModel {
   constructor(private readonly session: QueryRunner) {
@@ -27,6 +27,7 @@ export class CreateCategoryAction extends CategoryModel {
   private async validateAndBuildParams(params: CreateCategoryRequest): Promise<void> {
     try {
       this.name = params.name;
+      this.type = params.type ?? CategoryType.food;
       this.description = params.description;
       this.photo = params.photo;
       this.isActive = params.isActive ?? ActiveStatus.active;
@@ -49,6 +50,7 @@ export class CreateCategoryAction extends CategoryModel {
       // ใช้ save เพื่อให้ TypeORM คืนค่า ID กลับมาหลังบันทึก
       const entity = this.session.manager.create(CategoryEntity, {
         name: this.name,
+        type: this.type,
         description: this.description,
         photo: this.photo,
         isActive: this.isActive,
@@ -79,6 +81,7 @@ export class CreateCategoryAction extends CategoryModel {
         uniqueId: this.uniqueId,
         uid: this.uid,
         name: this.name,
+        type: this.type,
         description: this.description,
         photo: this.photo,
         createdAt: this.createdAt,

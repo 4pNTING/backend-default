@@ -52,6 +52,9 @@ let CategoryResolver = CategoryResolver_1 = class CategoryResolver {
             if (input.isActive) {
                 query.isActive = input.isActive;
             }
+            if (input.type) {
+                query.type = input.type;
+            }
             if (input.sortField) {
                 query.sortField = input.sortField;
             }

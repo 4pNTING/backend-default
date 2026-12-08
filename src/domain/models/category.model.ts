@@ -1,4 +1,4 @@
-import { ActiveStatus } from '../enums/enum';
+import { ActiveStatus, CategoryType } from '../enums/enum';
 
 // Base Model
 export class CategoryModel {
@@ -6,6 +6,7 @@ export class CategoryModel {
   uniqueId: number;
   uid: string;
   name: string;
+  type?: CategoryType;
   description?: string;
   photo?: string;
   createdAt?: Date;
@@ -16,6 +17,7 @@ export class CategoryModel {
 
 export class CreateCategoryRequest {
   name: string;
+  type?: CategoryType;
   description?: string;
   photo?: string;
   isActive?: ActiveStatus;
@@ -26,6 +28,7 @@ export class CreateCategoryResponse extends CategoryModel { }
 export class UpdateCategoryRequest {
   _id: string;
   name?: string;
+  type?: CategoryType;
   description?: string;
   photo?: string;
   isActive?: ActiveStatus;

@@ -157,6 +157,7 @@ let DatabaseCategoryRepository = DatabaseCategoryRepository_1 = class DatabaseCa
             uniqueId: entity.uniqueId,
             uid: entity.uid,
             name: entity.name,
+            type: entity.type,
             description: entity.description,
             photo: entity.photo,
             createdAt: entity.createdAt,

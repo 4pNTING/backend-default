@@ -1,10 +1,12 @@
 import { ActiveStatus } from '../../common/graphql/common.model';
-export { ActiveStatus };
+import { CategoryType } from '../../../domain/enums/enum';
+export { ActiveStatus, CategoryType };
 export declare class Category {
     _id: string;
     uniqueId: number;
     uid: string;
     name: string;
+    type?: CategoryType;
     description?: string;
     photo?: string;
     createdAt?: Date;
@@ -32,6 +34,7 @@ export declare class RestoreCategoryResponse {
 }
 export declare class CreateCategoryDto {
     name: string;
+    type?: CategoryType;
     description?: string;
     photo?: string;
     isActive?: ActiveStatus;
@@ -39,6 +42,7 @@ export declare class CreateCategoryDto {
 export declare class UpdateCategoryDto {
     _id: string;
     name?: string;
+    type?: CategoryType;
     description?: string;
     photo?: string;
     isActive?: ActiveStatus;
@@ -56,6 +60,7 @@ export declare class LoadCategoryDto {
     page?: number;
     limit?: number;
     isActive?: ActiveStatus;
+    type?: CategoryType;
     keyword?: string;
     sortField?: string;
     sortDirection?: string;

@@ -70,6 +70,8 @@ let DatabasePublicQrRepository = class DatabasePublicQrRepository {
             _id: item._id,
             orderId: item.orderId,
             menuItemId: item.menuItemId,
+            categoryId: item.categoryId ?? null,
+            itemType: item.itemType ?? enum_1.CategoryType.food,
             menuItemName: item.menuItemName,
             quantity: Number(item.quantity),
             unitPrice: Number(item.unitPrice),
@@ -146,6 +148,7 @@ let DatabasePublicQrRepository = class DatabasePublicQrRepository {
                 optionsByMenuItem.set(opt.menuItemId, list);
             }
         }
+        const categoryTypeMap = new Map(categories.map((c) => [c._id, c.type ?? enum_1.CategoryType.food]));
         return {
             table: {
                 _id: table._id,
@@ -163,6 +166,7 @@ let DatabasePublicQrRepository = class DatabasePublicQrRepository {
             categories: categories.map((c) => ({
                 _id: c._id,
                 name: c.name,
+                type: c.type ?? enum_1.CategoryType.food,
                 description: c.description,
                 photo: c.photo,
             })),
@@ -173,6 +177,7 @@ let DatabasePublicQrRepository = class DatabasePublicQrRepository {
                 photo: m.photo,
                 price: Number(m.price),
                 categoryId: m.categoryId,
+                categoryType: categoryTypeMap.get(m.categoryId) ?? enum_1.CategoryType.food,
                 isAvailable: m.isAvailable ?? true,
                 options: optionsByMenuItem.get(m._id) || [],
             })),
@@ -193,6 +198,7 @@ let DatabasePublicQrRepository = class DatabasePublicQrRepository {
                     _id: (0, typeorm_2.In)(uniqueMenuItemIds),
                     isActive: enum_1.ActiveStatus.active,
                 },
+                relations: ['category'],
             });
             const menuMap = new Map(menuItems.map((m) => [m._id, m]));
             const allOptionIds = Array.from(new Set(params.items.flatMap((i) => i.optionIds || [])));
@@ -242,6 +248,8 @@ let DatabasePublicQrRepository = class DatabasePublicQrRepository {
                 addedSubTotal += totalPrice;
                 preparedItems.push({
                     menuItemId: menuItem._id,
+                    categoryId: menuItem.categoryId ?? null,
+                    itemType: menuItem.category?.type ?? enum_1.CategoryType.food,
                     menuItemName: snapshotName,
                     quantity: reqItem.quantity,
                     unitPrice,
@@ -301,6 +309,8 @@ let DatabasePublicQrRepository = class DatabasePublicQrRepository {
             const orderItemEntities = preparedItems.map((p) => session.manager.create(order_item_entity_1.OrderItemEntity, {
                 orderId: targetOrderId,
                 menuItemId: p.menuItemId,
+                categoryId: p.categoryId,
+                itemType: p.itemType,
                 menuItemName: p.menuItemName,
                 quantity: p.quantity,
                 unitPrice: p.unitPrice,

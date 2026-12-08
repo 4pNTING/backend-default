@@ -34,6 +34,18 @@ __decorate([
     __metadata("design:type", String)
 ], OrderItemEntity.prototype, "menuItemId", void 0);
 __decorate([
+    (0, typeorm_1.Column)({ type: 'uuid', nullable: true }),
+    __metadata("design:type", String)
+], OrderItemEntity.prototype, "categoryId", void 0);
+__decorate([
+    (0, typeorm_1.Column)({
+        type: 'enum',
+        enum: enum_1.CategoryType,
+        default: enum_1.CategoryType.food,
+    }),
+    __metadata("design:type", String)
+], OrderItemEntity.prototype, "itemType", void 0);
+__decorate([
     (0, typeorm_1.Column)(),
     __metadata("design:type", String)
 ], OrderItemEntity.prototype, "menuItemName", void 0);

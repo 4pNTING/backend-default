@@ -4,7 +4,7 @@ import {
     IsInt, Min, IsArray, ArrayMinSize, ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-import { OrderStatus, TableStatus } from '../../../domain/enums/enum';
+import { CategoryType, OrderStatus, TableStatus } from '../../../domain/enums/enum';
 
 // ─── Object Types ─────────────────────────────────────────
 @ObjectType()
@@ -44,6 +44,9 @@ export class PublicCategory {
 
     @Field()
     name: string;
+
+    @Field(() => String)
+    type: CategoryType;
 
     @Field({ nullable: true })
     description?: string;
@@ -86,6 +89,9 @@ export class PublicMenuItem {
 
     @Field()
     categoryId: string;
+
+    @Field(() => String)
+    categoryType: CategoryType;
 
     @Field(() => Boolean)
     isAvailable: boolean;
@@ -146,6 +152,12 @@ export class PublicOrderItem {
 
     @Field()
     menuItemId: string;
+
+    @Field({ nullable: true })
+    categoryId?: string;
+
+    @Field(() => String)
+    itemType: CategoryType;
 
     @Field()
     menuItemName: string;

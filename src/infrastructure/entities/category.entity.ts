@@ -1,6 +1,6 @@
 import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn, DeleteDateColumn, OneToMany } from 'typeorm';
 import { CategoryModel } from '../../domain/models/category.model';
-import { ActiveStatus } from '../../domain/enums/enum';
+import { ActiveStatus, CategoryType } from '../../domain/enums/enum';
 
 @Entity('categories')
 export class CategoryEntity implements CategoryModel {
@@ -15,6 +15,13 @@ export class CategoryEntity implements CategoryModel {
 
   @Column({ unique: true })
   name: string;
+
+  @Column({
+    type: 'enum',
+    enum: CategoryType,
+    default: CategoryType.food,
+  })
+  type: CategoryType;
 
   @Column({ nullable: true })
   description: string;

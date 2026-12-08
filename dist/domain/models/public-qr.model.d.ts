@@ -1,4 +1,4 @@
-import { OrderStatus, TableStatus } from '../enums/enum';
+import { CategoryType, OrderStatus, TableStatus } from '../enums/enum';
 export declare class PublicZoneModel {
     _id: string;
     name: string;
@@ -14,6 +14,7 @@ export declare class PublicTableModel {
 export declare class PublicCategoryModel {
     _id: string;
     name: string;
+    type: CategoryType;
     description?: string;
     photo?: string;
 }
@@ -30,6 +31,7 @@ export declare class PublicMenuItemModel {
     photo?: string;
     price: number;
     categoryId: string;
+    categoryType: CategoryType;
     isAvailable: boolean;
     options: PublicMenuOptionModel[];
 }
@@ -49,6 +51,8 @@ export declare class PublicOrderItemModel {
     _id: string;
     orderId: string;
     menuItemId: string;
+    categoryId?: string | null;
+    itemType: CategoryType;
     menuItemName: string;
     quantity: number;
     unitPrice: number;

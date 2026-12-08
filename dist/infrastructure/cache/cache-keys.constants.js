@@ -12,6 +12,9 @@ function queryToCacheKey(query) {
     if (query.isActive !== undefined) {
         parts.push(`a:${query.isActive}`);
     }
+    if (query.type) {
+        parts.push(`type:${query.type}`);
+    }
     if (query.categoryId) {
         parts.push(`category:${query.categoryId}`);
     }

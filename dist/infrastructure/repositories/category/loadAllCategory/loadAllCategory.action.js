@@ -13,8 +13,11 @@ class LoadAllCategoryAction {
                 const keyword = `%${query.search.q}%`;
                 qb.andWhere(`(category.name LIKE :keyword OR category.description LIKE :keyword)`, { keyword });
             }
-            if (query.isActive !== undefined) {
+            if (query.isActive !== undefined && query.isActive !== 'all') {
                 qb.andWhere('category.isActive = :isActive', { isActive: query.isActive });
+            }
+            if (query.type) {
+                qb.andWhere('category.type = :type', { type: query.type });
             }
             const page = query.paginate?.page || 1;
             const limit = query.paginate?.limit || 10;

@@ -1,8 +1,9 @@
 import { Field, Int, ObjectType, InputType } from '@nestjs/graphql';
-import { IsString, IsOptional, IsNotEmpty } from 'class-validator';
+import { IsString, IsOptional, IsNotEmpty, IsEnum } from 'class-validator';
 import { ActiveStatus } from '../../common/graphql/common.model';
+import { CategoryType } from '../../../domain/enums/enum';
 
-export { ActiveStatus };
+export { ActiveStatus, CategoryType };
 
 @ObjectType()
 export class Category {
@@ -17,6 +18,9 @@ export class Category {
 
     @Field()
     name: string;
+
+    @Field(() => String, { nullable: true })
+    type?: CategoryType;
 
     @Field({ nullable: true })
     description?: string;
@@ -81,6 +85,11 @@ export class CreateCategoryDto {
     @IsNotEmpty()
     name: string;
 
+    @Field(() => String, { nullable: true })
+    @IsEnum(CategoryType)
+    @IsOptional()
+    type?: CategoryType;
+
     @Field({ nullable: true })
     @IsOptional()
     description?: string;
@@ -105,6 +114,11 @@ export class UpdateCategoryDto {
     @IsString()
     @IsOptional()
     name?: string;
+
+    @Field(() => String, { nullable: true })
+    @IsEnum(CategoryType)
+    @IsOptional()
+    type?: CategoryType;
 
     @Field({ nullable: true })
     @IsString()
@@ -159,6 +173,11 @@ export class LoadCategoryDto {
     @Field(() => ActiveStatus, { nullable: true })
     @IsOptional()
     isActive?: ActiveStatus;
+
+    @Field(() => String, { nullable: true })
+    @IsEnum(CategoryType)
+    @IsOptional()
+    type?: CategoryType;
 
     @Field({ nullable: true })
     @IsString()

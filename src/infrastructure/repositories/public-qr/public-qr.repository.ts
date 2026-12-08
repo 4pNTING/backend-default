@@ -19,7 +19,7 @@ import {
     LoadPublicTableOrderRequest,
     LoadPublicTableOrderResponse,
 } from '@domain/models/public-qr.model';
-import { ActiveStatus, OrderStatus, TableStatus } from '@domain/enums/enum';
+import { ActiveStatus, CategoryType, OrderStatus, TableStatus } from '@domain/enums/enum';
 import { RedisService } from '../../cache/redis.service';
 import { CacheKeys } from '../../cache/cache-keys.constants';
 
@@ -92,6 +92,8 @@ export class DatabasePublicQrRepository implements IPublicQrRepository {
             _id: item._id,
             orderId: item.orderId,
             menuItemId: item.menuItemId,
+            categoryId: item.categoryId ?? null,
+            itemType: item.itemType ?? CategoryType.food,
             menuItemName: item.menuItemName,
             quantity: Number(item.quantity),
             unitPrice: Number(item.unitPrice),
@@ -187,6 +189,10 @@ export class DatabasePublicQrRepository implements IPublicQrRepository {
             }
         }
 
+        const categoryTypeMap = new Map<string, CategoryType>(
+            categories.map((c) => [c._id, c.type ?? CategoryType.food]),
+        );
+
         return {
             table: {
                 _id: table._id,
@@ -204,6 +210,7 @@ export class DatabasePublicQrRepository implements IPublicQrRepository {
             categories: categories.map((c) => ({
                 _id: c._id,
                 name: c.name,
+                type: c.type ?? CategoryType.food,
                 description: c.description,
                 photo: c.photo,
             })),
@@ -214,6 +221,7 @@ export class DatabasePublicQrRepository implements IPublicQrRepository {
                 photo: m.photo,
                 price: Number(m.price),
                 categoryId: m.categoryId,
+                categoryType: categoryTypeMap.get(m.categoryId) ?? CategoryType.food,
                 isAvailable: m.isAvailable ?? true,
                 options: optionsByMenuItem.get(m._id) || [],
             })),
@@ -233,13 +241,14 @@ export class DatabasePublicQrRepository implements IPublicQrRepository {
             // 1. Validate QR Token & Table inside transaction
             const table = await this.validateTableByQrToken(params.qrToken, params.tableId, session);
 
-            // 2. Load & validate all requested MenuItems and MenuOptions (server-side pricing!)
+            // 2. Load & validate all requested MenuItems (with category) and MenuOptions (server-side pricing!)
             const uniqueMenuItemIds = Array.from(new Set(params.items.map((i) => i.menuItemId)));
             const menuItems = await session.manager.find(MenuItemEntity, {
                 where: {
                     _id: In(uniqueMenuItemIds),
                     isActive: ActiveStatus.active,
                 },
+                relations: ['category'],
             });
             const menuMap = new Map<string, MenuItemEntity>(menuItems.map((m) => [m._id, m]));
 
@@ -262,6 +271,8 @@ export class DatabasePublicQrRepository implements IPublicQrRepository {
             // Prepare validated items with server-calculated prices
             const preparedItems: Array<{
                 menuItemId: string;
+                categoryId: string | null;
+                itemType: CategoryType;
                 menuItemName: string;
                 quantity: number;
                 unitPrice: number;
@@ -308,6 +319,8 @@ export class DatabasePublicQrRepository implements IPublicQrRepository {
                 addedSubTotal += totalPrice;
                 preparedItems.push({
                     menuItemId: menuItem._id,
+                    categoryId: menuItem.categoryId ?? null,
+                    itemType: menuItem.category?.type ?? CategoryType.food,
                     menuItemName: snapshotName,
                     quantity: reqItem.quantity,
                     unitPrice,
@@ -377,11 +390,13 @@ export class DatabasePublicQrRepository implements IPublicQrRepository {
                 await session.manager.update(OrderEntity, { _id: existingOrder._id }, updateOrderData);
             }
 
-            // 4. Insert all OrderItems with status = pending
+            // 4. Insert all OrderItems with status = pending + categoryId/itemType snapshot
             const orderItemEntities = preparedItems.map((p) =>
                 session.manager.create(OrderItemEntity, {
                     orderId: targetOrderId,
                     menuItemId: p.menuItemId,
+                    categoryId: p.categoryId,
+                    itemType: p.itemType,
                     menuItemName: p.menuItemName,
                     quantity: p.quantity,
                     unitPrice: p.unitPrice,

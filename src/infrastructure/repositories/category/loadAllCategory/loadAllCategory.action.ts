@@ -20,8 +20,13 @@ export class LoadAllCategoryAction {
       }
 
       // 1.5 Filter (isActive)
-      if (query.isActive !== undefined) {
+      if (query.isActive !== undefined && query.isActive !== 'all') {
         qb.andWhere('category.isActive = :isActive', { isActive: query.isActive });
+      }
+
+      // 1.6 Filter (type: 'food' | 'drink')
+      if (query.type) {
+        qb.andWhere('category.type = :type', { type: query.type });
       }
 
 

@@ -1,8 +1,10 @@
-import { OrderStatus } from '../enums/enum';
+import { CategoryType, OrderStatus } from '../enums/enum';
 export declare class OrderItemModel {
     _id: string;
     orderId: string;
     menuItemId: string;
+    categoryId?: string | null;
+    itemType?: CategoryType;
     menuItemName: string;
     quantity: number;
     unitPrice: number;

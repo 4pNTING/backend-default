@@ -9,11 +9,13 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.LoadCategoryDto = exports.RestoreCategoryDto = exports.DeleteCategoryDto = exports.LoadCategoryByIdDto = exports.UpdateCategoryDto = exports.CreateCategoryDto = exports.RestoreCategoryResponse = exports.DeleteCategoryResponse = exports.UpdateCategoryResponse = exports.CreateCategoryResponse = exports.LoadCategoryByIdResponse = exports.LoadCategoryResponse = exports.Category = exports.ActiveStatus = void 0;
+exports.LoadCategoryDto = exports.RestoreCategoryDto = exports.DeleteCategoryDto = exports.LoadCategoryByIdDto = exports.UpdateCategoryDto = exports.CreateCategoryDto = exports.RestoreCategoryResponse = exports.DeleteCategoryResponse = exports.UpdateCategoryResponse = exports.CreateCategoryResponse = exports.LoadCategoryByIdResponse = exports.LoadCategoryResponse = exports.Category = exports.CategoryType = exports.ActiveStatus = void 0;
 const graphql_1 = require("@nestjs/graphql");
 const class_validator_1 = require("class-validator");
 const common_model_1 = require("../../common/graphql/common.model");
 Object.defineProperty(exports, "ActiveStatus", { enumerable: true, get: function () { return common_model_1.ActiveStatus; } });
+const enum_1 = require("../../../domain/enums/enum");
+Object.defineProperty(exports, "CategoryType", { enumerable: true, get: function () { return enum_1.CategoryType; } });
 let Category = class Category {
 };
 exports.Category = Category;
@@ -33,6 +35,10 @@ __decorate([
     (0, graphql_1.Field)(),
     __metadata("design:type", String)
 ], Category.prototype, "name", void 0);
+__decorate([
+    (0, graphql_1.Field)(() => String, { nullable: true }),
+    __metadata("design:type", String)
+], Category.prototype, "type", void 0);
 __decorate([
     (0, graphql_1.Field)({ nullable: true }),
     __metadata("design:type", String)
@@ -130,6 +136,12 @@ __decorate([
     __metadata("design:type", String)
 ], CreateCategoryDto.prototype, "name", void 0);
 __decorate([
+    (0, graphql_1.Field)(() => String, { nullable: true }),
+    (0, class_validator_1.IsEnum)(enum_1.CategoryType),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CreateCategoryDto.prototype, "type", void 0);
+__decorate([
     (0, graphql_1.Field)({ nullable: true }),
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", String)
@@ -162,6 +174,12 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", String)
 ], UpdateCategoryDto.prototype, "name", void 0);
+__decorate([
+    (0, graphql_1.Field)(() => String, { nullable: true }),
+    (0, class_validator_1.IsEnum)(enum_1.CategoryType),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], UpdateCategoryDto.prototype, "type", void 0);
 __decorate([
     (0, graphql_1.Field)({ nullable: true }),
     (0, class_validator_1.IsString)(),
@@ -236,6 +254,12 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", String)
 ], LoadCategoryDto.prototype, "isActive", void 0);
+__decorate([
+    (0, graphql_1.Field)(() => String, { nullable: true }),
+    (0, class_validator_1.IsEnum)(enum_1.CategoryType),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], LoadCategoryDto.prototype, "type", void 0);
 __decorate([
     (0, graphql_1.Field)({ nullable: true }),
     (0, class_validator_1.IsString)(),

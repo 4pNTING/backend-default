@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.AttachmentStatus = exports.PaymentMethod = exports.OrderStatus = exports.TableStatus = exports.StockTransactionType = exports.InventoryMovementType = exports.ActiveStatus = exports.Role = void 0;
+exports.AttachmentStatus = exports.CategoryType = exports.PaymentMethod = exports.OrderStatus = exports.TableStatus = exports.StockTransactionType = exports.InventoryMovementType = exports.ActiveStatus = exports.Role = void 0;
 const graphql_1 = require("@nestjs/graphql");
 var Role;
 (function (Role) {
@@ -75,6 +75,15 @@ var PaymentMethod;
 (0, graphql_1.registerEnumType)(PaymentMethod, {
     name: 'PaymentMethod',
     description: 'Payment method used for an order',
+});
+var CategoryType;
+(function (CategoryType) {
+    CategoryType["food"] = "food";
+    CategoryType["drink"] = "drink";
+})(CategoryType || (exports.CategoryType = CategoryType = {}));
+(0, graphql_1.registerEnumType)(CategoryType, {
+    name: 'CategoryType',
+    description: 'Type of menu category: food or drink',
 });
 var AttachmentStatus;
 (function (AttachmentStatus) {

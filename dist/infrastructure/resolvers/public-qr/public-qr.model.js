@@ -70,6 +70,10 @@ __decorate([
     __metadata("design:type", String)
 ], PublicCategory.prototype, "name", void 0);
 __decorate([
+    (0, graphql_1.Field)(() => String),
+    __metadata("design:type", String)
+], PublicCategory.prototype, "type", void 0);
+__decorate([
     (0, graphql_1.Field)({ nullable: true }),
     __metadata("design:type", String)
 ], PublicCategory.prototype, "description", void 0);
@@ -129,6 +133,10 @@ __decorate([
     (0, graphql_1.Field)(),
     __metadata("design:type", String)
 ], PublicMenuItem.prototype, "categoryId", void 0);
+__decorate([
+    (0, graphql_1.Field)(() => String),
+    __metadata("design:type", String)
+], PublicMenuItem.prototype, "categoryType", void 0);
 __decorate([
     (0, graphql_1.Field)(() => Boolean),
     __metadata("design:type", Boolean)
@@ -209,6 +217,14 @@ __decorate([
     (0, graphql_1.Field)(),
     __metadata("design:type", String)
 ], PublicOrderItem.prototype, "menuItemId", void 0);
+__decorate([
+    (0, graphql_1.Field)({ nullable: true }),
+    __metadata("design:type", String)
+], PublicOrderItem.prototype, "categoryId", void 0);
+__decorate([
+    (0, graphql_1.Field)(() => String),
+    __metadata("design:type", String)
+], PublicOrderItem.prototype, "itemType", void 0);
 __decorate([
     (0, graphql_1.Field)(),
     __metadata("design:type", String)

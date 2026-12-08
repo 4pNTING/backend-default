@@ -1,10 +1,12 @@
-import { OrderStatus } from '../enums/enum';
+import { CategoryType, OrderStatus } from '../enums/enum';
 
 // ─── Order Item Model ─────────────────────────────────────
 export class OrderItemModel {
     _id: string;
     orderId: string;
     menuItemId: string;
+    categoryId?: string | null;
+    itemType?: CategoryType;
     menuItemName: string;    // snapshot ชื่อตอนสั่ง
     quantity: number;
     unitPrice: number;       // snapshot ราคาตอนสั่ง

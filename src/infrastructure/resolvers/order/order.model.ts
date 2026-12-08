@@ -1,6 +1,6 @@
 import { IsString, IsNotEmpty, IsOptional, IsNumber, IsEnum } from "class-validator";
 import { ObjectType, Field, InputType, Int, Float } from '@nestjs/graphql';
-import { OrderStatus } from '../../../domain/enums/enum';
+import { CategoryType, OrderStatus } from '../../../domain/enums/enum';
 
 // ─── Order Item Object ────────────────────────────────────
 @ObjectType()
@@ -13,6 +13,12 @@ export class OrderItem {
 
     @Field()
     menuItemId: string;
+
+    @Field({ nullable: true })
+    categoryId?: string;
+
+    @Field(() => String, { nullable: true })
+    itemType?: CategoryType;
 
     @Field()
     menuItemName: string;

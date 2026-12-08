@@ -5,6 +5,7 @@ import { DataSource, Repository } from 'typeorm';
 import { OrderEntity } from '@infrastructure/entities/order.entity';
 import { OrderItemEntity } from '@infrastructure/entities/order-item.entity';
 import { TableEntity } from '@infrastructure/entities/table.entity';
+import { MenuItemEntity } from '@infrastructure/entities/menu-item.entity';
 import { IOrderRepository } from '@domain/repositories/order.repository.interface';
 import {
     CreateOrderRequest, CreateOrderResponse,
@@ -18,7 +19,7 @@ import {
     LoadOrderByTableRequest, LoadOrderByTableResponse,
     TransferTableRequest, TransferTableResponse,
 } from '@domain/models/order.model';
-import { OrderStatus, TableStatus, ActiveStatus } from '@domain/enums/enum';
+import { OrderStatus, TableStatus, ActiveStatus, CategoryType } from '@domain/enums/enum';
 import { QueryProps } from '@domain/models/query.model';
 
 import { RedisService } from '../../cache/redis.service';
@@ -86,10 +87,18 @@ export class DatabaseOrderRepository implements IOrderRepository {
                 throw new BadRequestException(`Cannot add items to order with status: ${order.status}`);
             }
 
+            // Snapshot categoryId & itemType ('food' | 'drink') from MenuItem -> Category for KDS & Reports
+            const menuItem = await session.manager.findOne(MenuItemEntity, {
+                where: { _id: params.menuItemId },
+                relations: ['category'],
+            });
+
             const totalPrice = params.unitPrice * params.quantity;
             const item = session.manager.create(OrderItemEntity, {
                 orderId:      params.orderId,
                 menuItemId:   params.menuItemId,
+                categoryId:   menuItem?.categoryId ?? null,
+                itemType:     menuItem?.category?.type ?? CategoryType.food,
                 menuItemName: params.menuItemName,
                 quantity:     params.quantity,
                 unitPrice:    params.unitPrice,
@@ -110,6 +119,9 @@ export class DatabaseOrderRepository implements IOrderRepository {
 
             await this.redisService.del(CacheKeys.ORDER_BY_ID(params.orderId));
             await this.redisService.del(CacheKeys.ORDER_LIST);
+            if (order.tableId) {
+                await this.redisService.del(CacheKeys.ORDER_BY_TABLE(order.tableId));
+            }
 
             return { orderId: params.orderId, item: savedItem };
         } catch (error) {

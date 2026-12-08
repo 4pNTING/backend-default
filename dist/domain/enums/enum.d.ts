@@ -41,6 +41,10 @@ export declare enum PaymentMethod {
     qr = "qr",
     wallet = "wallet"
 }
+export declare enum CategoryType {
+    food = "food",
+    drink = "drink"
+}
 export declare enum AttachmentStatus {
     pending = "pending",
     processing = "processing",
