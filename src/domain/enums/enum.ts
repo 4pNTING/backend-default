@@ -88,11 +88,12 @@ registerEnumType(PaymentMethod, {
 export enum CategoryType {
     food  = 'food',
     drink = 'drink',
+    other = 'other',
 }
 
 registerEnumType(CategoryType, {
     name: 'CategoryType',
-    description: 'Type of menu category: food or drink',
+    description: 'Type of menu category: food, drink, or other',
 });
 
 // ─── Attachment Status ────────────────────────────────────

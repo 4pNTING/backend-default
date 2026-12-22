@@ -43,7 +43,8 @@ export declare enum PaymentMethod {
 }
 export declare enum CategoryType {
     food = "food",
-    drink = "drink"
+    drink = "drink",
+    other = "other"
 }
 export declare enum AttachmentStatus {
     pending = "pending",

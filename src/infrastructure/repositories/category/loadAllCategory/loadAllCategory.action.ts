@@ -24,7 +24,7 @@ export class LoadAllCategoryAction {
         qb.andWhere('category.isActive = :isActive', { isActive: query.isActive });
       }
 
-      // 1.6 Filter (type: 'food' | 'drink')
+      // 1.6 Filter (type: 'food' | 'drink' | 'other')
       if (query.type) {
         qb.andWhere('category.type = :type', { type: query.type });
       }

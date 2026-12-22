@@ -87,7 +87,7 @@ export class DatabaseOrderRepository implements IOrderRepository {
                 throw new BadRequestException(`Cannot add items to order with status: ${order.status}`);
             }
 
-            // Snapshot categoryId & itemType ('food' | 'drink') from MenuItem -> Category for KDS & Reports
+            // Snapshot categoryId & itemType ('food' | 'drink' | 'other') from MenuItem -> Category for KDS & Reports
             const menuItem = await session.manager.findOne(MenuItemEntity, {
                 where: { _id: params.menuItemId },
                 relations: ['category'],

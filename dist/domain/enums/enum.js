@@ -80,10 +80,11 @@ var CategoryType;
 (function (CategoryType) {
     CategoryType["food"] = "food";
     CategoryType["drink"] = "drink";
+    CategoryType["other"] = "other";
 })(CategoryType || (exports.CategoryType = CategoryType = {}));
 (0, graphql_1.registerEnumType)(CategoryType, {
     name: 'CategoryType',
-    description: 'Type of menu category: food or drink',
+    description: 'Type of menu category: food, drink, or other',
 });
 var AttachmentStatus;
 (function (AttachmentStatus) {

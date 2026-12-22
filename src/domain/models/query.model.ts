@@ -27,5 +27,5 @@ export interface QueryProps {
   categoryId?: string;   // MenuItem: filter by category
   tableId?: string;      // Order: filter by table
   status?: string;       // Order: filter by status
-  type?: string;         // Category: filter by type ('food' | 'drink')
+  type?: string;         // Category: filter by type ('food' | 'drink' | 'other')
 }
